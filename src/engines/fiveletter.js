@@ -32,15 +32,17 @@ export function rank(words) {
 
 /**
  * Finds a known answer the way a player would, and records each turn:
- * { guess, marks, before, after, next }, where `next` is the best few words still possible.
+ * { guess, marks, before, after, next, share }. `next` is the best few words still possible, and
+ * `share` is how many of the words before the guess have each of its letters in that place, from 0 to 1.
  */
 export function walkthrough(answer, words) {
   let left = words.includes(answer) ? words : [...words, answer];
   const turns = [];
   for (;;) {
     const guess = rank(left)[0], marks = mark(answer, guess), before = left.length;
+    const share = [...guess].map((l, i) => left.filter((w) => w[i] === l).length / before);
     left = candidates(left, [{ guess, marks }]);
-    turns.push({ guess, marks, before, after: left.length, next: rank(left).slice(0, 8) });
+    turns.push({ guess, marks, before, after: left.length, next: rank(left).slice(0, 12), share });
     if (guess === answer) return turns;
   }
 }

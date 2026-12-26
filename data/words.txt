@@ -24567,15 +24567,12 @@ chine
 chined
 chines
 chining
-chink
 chinkapin
 chinkapins
 chinked
 chinkier
 chinkiest
 chinking
-chinks
-chinky
 chinless
 chinned
 chinning
@@ -31377,12 +31374,10 @@ coomb
 coombe
 coombes
 coombs
-coon
 cooncan
 cooncans
 coonhound
 coonhounds
-coons
 coonskin
 coonskins
 coontie
@@ -35021,8 +35016,6 @@ cunningly
 cunningness
 cunningnesses
 cunnings
-cunt
-cunts
 cup
 cupbearer
 cupbearers
@@ -36034,11 +36027,8 @@ daggles
 daggling
 daglock
 daglocks
-dago
 dagoba
 dagobas
-dagoes
-dagos
 dags
 daguerreotype
 daguerreotyped
@@ -36365,10 +36355,6 @@ darkening
 darkens
 darker
 darkest
-darkey
-darkeys
-darkie
-darkies
 darking
 darkish
 darkle
@@ -36384,7 +36370,6 @@ darkroom
 darkrooms
 darks
 darksome
-darky
 darling
 darlingly
 darlingness
@@ -45964,10 +45949,7 @@ dyewood
 dyewoods
 dying
 dyings
-dyke
 dyked
-dykes
-dykey
 dyking
 dynamic
 dynamical
@@ -53333,17 +53315,12 @@ faenas
 faerie
 faeries
 faery
-fag
 fagged
 fagging
-faggot
 faggoted
 faggoting
 faggotings
 faggotries
-faggotry
-faggots
-faggoty
 faggy
 fagin
 fagins
@@ -53354,7 +53331,6 @@ fagoters
 fagoting
 fagotings
 fagots
-fags
 fahlband
 fahlbands
 faience
@@ -63267,9 +63243,6 @@ googolplexes
 googols
 gooier
 gooiest
-gook
-gooks
-gooky
 goombah
 goombahs
 goombay
@@ -69655,13 +69628,8 @@ honk
 honked
 honker
 honkers
-honkey
-honkeys
-honkie
-honkies
 honking
 honks
-honky
 honor
 honorabilities
 honorability
@@ -79021,7 +78989,6 @@ japer
 japeries
 japers
 japery
-japes
 japing
 japingly
 japonaiserie
@@ -79408,8 +79375,6 @@ jiffies
 jiffs
 jiffy
 jig
-jigaboo
-jigaboos
 jigged
 jigger
 jiggered
@@ -80953,8 +80918,6 @@ kiester
 kiesters
 kif
 kifs
-kike
-kikes
 kilderkin
 kilderkins
 kilim
@@ -98117,8 +98080,6 @@ niggardliness
 niggardlinesses
 niggardly
 niggards
-nigger
-niggers
 niggle
 niggled
 niggler
@@ -125206,8 +125167,6 @@ redshirt
 redshirted
 redshirting
 redshirts
-redskin
-redskins
 redstart
 redstarts
 redtail
@@ -143444,7 +143403,6 @@ sphygmomanometries
 sphygmomanometry
 sphygmus
 sphygmuses
-spic
 spica
 spicae
 spicas
@@ -143461,7 +143419,6 @@ spicer
 spiceries
 spicers
 spicery
-spices
 spicey
 spicier
 spiciest
@@ -143471,7 +143428,6 @@ spicinesses
 spicing
 spick
 spicks
-spics
 spicula
 spiculae
 spicular
@@ -143480,7 +143436,6 @@ spiculations
 spicule
 spicules
 spiculum
-spicy
 spider
 spiderier
 spideriest
@@ -143520,7 +143475,6 @@ spiffs
 spiffy
 spigot
 spigots
-spik
 spike
 spiked
 spikelet
@@ -143530,7 +143484,6 @@ spikenard
 spikenards
 spiker
 spikers
-spikes
 spikey
 spikier
 spikiest
@@ -143538,8 +143491,6 @@ spikily
 spikiness
 spikinesses
 spiking
-spiks
-spiky
 spile
 spiled
 spiles
@@ -144532,7 +144483,6 @@ squattier
 squattiest
 squatting
 squatty
-squaw
 squawfish
 squawfishes
 squawk
@@ -144543,7 +144493,6 @@ squawking
 squawks
 squawroot
 squawroots
-squaws
 squeak
 squeaked
 squeaker
@@ -159637,8 +159586,6 @@ twanky
 twas
 twasome
 twasomes
-twat
-twats
 twattle
 twattled
 twattles
@@ -169304,8 +169251,6 @@ wests
 westward
 westwards
 wet
-wetback
-wetbacks
 wether
 wethers
 wetland
@@ -171034,8 +170979,6 @@ woozily
 wooziness
 woozinesses
 woozy
-wop
-wops
 word
 wordage
 wordages
@@ -171970,8 +171913,6 @@ yeuks
 yeuky
 yew
 yews
-yid
-yids
 yield
 yielded
 yielder

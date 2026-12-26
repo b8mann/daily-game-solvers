@@ -1,17 +1,30 @@
 # Daily Game Solvers
 
-Solvers for five daily puzzle games that explain every step they take. The site itself is still being built.
+Watch five daily puzzle games being solved one step at a time, with the reason for every move. Then try them yourself.
 
-| Game | What the solver does | Engine |
-| --- | --- | --- |
-| Sudoku | Fills one cell at a time and names the rule that settles it | `src/engines/sudoku.js` |
-| Clues by Sam | Checks all 1,048,576 boards and names the clues that prove each card | `src/engines/clues/` |
-| Wordle | Finds a word you give it, showing its guesses and what each one ruled out | `src/engines/fiveletter.js` |
-| Seven-letter word finder | Narrows a dictionary one rule at a time | `src/engines/sevenletter.js` |
-| Alphaguess | Halves the dictionary until it lands on the word | `src/engines/alphabet.js` |
+| Tab | What the solver shows | Yours to enter | Playable |
+| --- | --- | --- | --- |
+| Sudoku | One cell at a time, and the rule that settles it | A puzzle | Yes |
+| Clues by Sam | How each clue cuts down 1,048,576 possible boards, and which clues prove each card | | Yes |
+| Wordle | Its guesses for your word, and the words each one leaves | A five-letter word | |
+| Pangram Hunt | A dictionary cut down one rule at a time | Seven letters | Yes |
+| Alphaguess | The dictionary halved until one word is left | A word | Yes |
 
-Every playable puzzle is generated here. This project isn't affiliated with the makers of those games.
+The puzzles are generated in the browser. Sudoku, Clues by Sam and Pangram Hunt start with the same puzzle for everyone each day. This project isn't affiliated with the makers of the games it solves.
 
-`npm test` runs the tests. It needs Node 22 or later and has no dependencies.
+## Run it
 
-`originals/` holds the first Python versions of the word solvers. `data/SOURCES.md` lists where the word lists come from.
+There is nothing to install or build. Serve the folder and open it:
+
+    python3 -m http.server
+
+`npm test` runs the solver tests on Node 22 or later.
+
+## Layout
+
+- `src/engines/`: the solvers. They don't touch the page, so they run anywhere.
+- `src/ui/`: one file per tab, with the shared step player in `page.js`.
+- `data/`: word lists and clue rules. See `data/SOURCES.md`.
+- `originals/`: the first Python versions of the word solvers.
+
+Fonts and icons are open source. Their licenses are in `licenses/`.
