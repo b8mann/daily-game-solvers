@@ -64,6 +64,6 @@ export function clueMath(grid, meaning) {
 /** The contradiction behind a proof: the cited clues cannot hold together with the opposite label. */
 export function proofMath(names, person, label) {
   const clues = names.map((n) => sub("φ", name(n))).reduce((x, y) => eq`${x} ∧ ${y}`);
-  const x = () => sub("x", name(person)), [assumed, proved] = label === "criminal" ? [0, 1] : [1, 0];
-  return [eq`K ∧ ${clues} ∧ ( ${x()} = ${assumed} ) ⊢ ⊥`, eq`∴ '~ ${x()} = ${proved}`];
+  const x = (is) => (is ? sub("x", name(person)) : eq`¬ ${sub("x", name(person))}`), criminal = label === "criminal";
+  return [eq`K ∧ ${clues} ∧ ${x(!criminal)} ⊢ ⊥`, eq`∴ '~ ${x(criminal)}`];
 }

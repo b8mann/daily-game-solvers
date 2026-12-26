@@ -4,9 +4,12 @@ import test from "node:test";
 import { generate } from "../src/engines/clues/generate.js";
 import { Grid, SIZE } from "../src/engines/clues/grid.js";
 import { compile } from "../src/engines/clues/meaning.js";
+import { Encoder, literal } from "../src/engines/clues/clauses.js";
+import { Dpll } from "../src/engines/clues/dpll.js";
 import { readPeople, solveCards } from "../src/engines/clues/own.js";
 import { Parser, UnknownClue } from "../src/engines/clues/parser.js";
 import { Contradiction, Solver, walkthrough } from "../src/engines/clues/solver.js";
+import * as slow from "./boards.js";
 import { seeded } from "../src/engines/random.js";
 
 const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -20,6 +23,56 @@ test("clues read and mean the same as in the Python engine", () => {
     assert.deepEqual(got, meaning, text);
     const holds = compile(grid, got);
     assert.equal(fixture.boards.map((b) => (holds(b) ? 1 : 0)).join(""), truth, text);
+  }
+});
+
+test("the clauses for a clue allow exactly the boards the clue allows", () => {
+  for (const [text, , meaning, truth] of fixture.clues) {
+    const encoder = new Encoder(grid), { clauses } = encoder.encode(meaning), all = [...clauses, ...[...encoder.helpers.values()].flatMap((h) => h.clauses)];
+    fixture.boards.forEach((b, i) => {
+      if (i % 5) return;
+      const facts = [...Array(SIZE).keys()].map((p) => [literal(p, (b >> p) & 1 ? "criminal" : "innocent"), "card"]);
+      assert.equal(new Dpll(all, SIZE + encoder.helpers.size, facts).conflict ? "0" : "1", truth[i], text);
+    });
+  }
+});
+
+test("the logic gives the same verdicts and clues as checking every board", () => {
+  const brief = (w) => w.steps.map((s) => [s.kind, s.person, s.label, s.because]);
+  for (let i = 0; i < 6; i++) {
+    const g = generate(seeded(`same ${i}`), rules);
+    assert.deepEqual(brief(walkthrough(g, rules)), brief(slow.walkthrough(g, rules)));
+  }
+});
+
+test("every line of a proof follows from the clues it names, and ends in a contradiction", () => {
+  const holds = (b, x) => ((b >> (Math.abs(x) - 1)) & 1) === (x > 0 ? 1 : 0), random = seeded("proofs");
+  for (const g of [...json("../data/clue-boards.json"), ...Array.from({ length: 6 }, (_, i) => generate(seeded(`proof ${i}`), rules))]) {
+    const own = new Grid(g.people), read = new Parser(own, rules), says = g.clues.map((c, p) => c && compile(own, read.parse(c, p).meaning));
+    const known = new Set(), sign = (label) => (label === "criminal" ? 1 : -1);
+    known.add(sign(g.labels[g.start]) * (g.start + 1));
+    const check = ({ steps, end, split, cases }, before, because) => {
+      const now = new Set(before);
+      for (const s of [...steps, ...(end ? [end] : [])]) {
+        const me = s === end ? null : sign(s.label) * (s.person + 1);
+        for (const x of s.clause) assert.ok(x === me || now.has(-x));
+        assert.ok(s.clues.length && s.clues.every((c) => because.includes(c)));
+        // No board that breaks this line may satisfy the clues behind it.
+        for (let k = 0; k < 200; k++) {
+          const b = s.clause.reduce((m, x) => (x > 0 ? m & ~(1 << (x - 1)) : m | (1 << (-x - 1))), random.below(1 << SIZE));
+          assert.ok(s.clause.every((x) => !holds(b, x)) && !s.clues.every((c) => says[c](b)));
+        }
+        if (me) now.add(me);
+      }
+      assert.ok(Boolean(end) !== Boolean(cases));
+      cases?.forEach((c, i) => check(c, new Set([...now, (i ? -1 : 1) * (split + 1)]), because));
+    };
+    for (const s of walkthrough(g, rules).steps) {
+      if (s.kind === "clue") continue;
+      const x = sign(s.label) * (s.person + 1);
+      check(s.proof, new Set([...known, -x]), s.because);
+      known.add(x);
+    }
   }
 });
 
@@ -72,7 +125,7 @@ test("showcase boards solve and are what they say they are", () => {
   assert.equal(clues("odds").filter((c) => c.includes("odd number")).length, 7);
   assert.equal(clues("comparisons").filter((c) => /\bmore\b/.test(c)).length, 6);
   assert.deepEqual(runs("landslide"), [2, 2, 2, 11, 2]);
-  assert.equal(Math.max(...needs("eight-clues")), 8);
+  assert.equal(Math.max(...needs("seven-clues")), 7);
 });
 
 test("a typed-in board solves card by card", () => {

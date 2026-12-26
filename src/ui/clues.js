@@ -4,10 +4,11 @@ import { Solver } from "../engines/clues/solver.js";
 import { enterOwn } from "./clues-own.js";
 import { button, count, h, plural, today } from "./dom.js";
 import { clueBoards, clueRules } from "./data.js";
-import { OPPOSITE, suspects } from "./suspects.js";
+import { suspects } from "./suspects.js";
 import { clueMath, proofMath } from "./clue-math.js";
 import { formula } from "./math.js";
 import { cluesNotes } from "./notes.js";
+import { proofView } from "./proof.js";
 import { page, player, playing, say } from "./page.js";
 
 /** `from` is { seed } for a generated board or { ready } for a finished one. */
@@ -73,23 +74,23 @@ export async function mount(root) {
         say(ui.words, { title: chosen.title, body: [
           chosen.about && h("p", chosen.about),
           h("p", "Each is innocent or a criminal, and every open card gives a true clue."),
-          h("p", "That makes 1,048,576 possible boards. The solver crosses out the ones each clue rules out. When everyone left agrees about a suspect, that card is proved."),
+          h("p", "The solver never guesses. It turns the clues into clauses of logic. To prove a verdict, it assumes the opposite and follows the clauses until they contradict each other. Only then is the card marked."),
           h("p.clock", "Time to solve ", h("b", time(walk.ms))),
-          h("p.fine", "Measured just now on your device. It covers reading the clues, checking the boards and finding every proof.")] });
+          h("p.fine", "Measured just now on your device. It covers reading the clues, turning them into clauses and finding every proof.")] });
         return;
       }
       const s = steps[k - 1], note = `Step ${k} of ${steps.length}`;
       if (s.kind === "clue") {
         ui.stage.replaceChildren(board({ known, evidence: [s.person] }));
         say(ui.words, { note, title: `Read ${name(s.person)}'s clue`, body: [quote(s.person),
-          h("p.big", h("b", count(s.after)), s.after === 1 ? " board still fits" : " boards still fit", s.before > s.after ? `, down from ${count(s.before)}.` : "."), clock(s.ms)] });
+          h("p", `That becomes ${plural(s.own.clauses, "clause")}${s.own.helpers ? `, with ${plural(s.own.helpers, "helper symbol")} for counting` : ""}.`),
+          h("p.big", h("b", count(s.total.clauses)), " clauses to reason with so far."), clock(s.ms)] });
         return;
       }
       ui.stage.replaceChildren(board({ known, target: s.person, evidence: s.because }));
       say(ui.words, { note, title: [`${name(s.person)} must be `, h("mark", { class: s.label }, s.label)], body: [
-        h("p", `Suppose ${name(s.person)} were ${OPPOSITE[s.label]}. With the cards already open, ${s.because.length === 1 ? "this clue could not be true" : `these ${s.because.length} clues could not all be true`}:`),
-        s.because.map(quote), formula(...proofMath(s.because.map(name), name(s.person), s.label)),
-        h("p.big", h("b", count(s.boards)), ` of 1,048,576 ${s.boards === 1 ? "boards still fits" : "boards still fit"}.`),
+        h("p", `With the cards already open, ${s.because.length === 1 ? "this clue proves it" : `these ${s.because.length} clues prove it together`}:`),
+        s.because.map(quote), proofView(s.proof, name, s.person, s.label), formula(...proofMath(s.because.map(name), name(s.person), s.label)),
         known.size === SIZE && h("p.done", "Every suspect is settled."),
         clock(known.size === SIZE ? walk.ms : s.ms)].flat() });
     } });

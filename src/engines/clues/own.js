@@ -34,7 +34,7 @@ export function solveCards(people, cards, rules) {
       unread.push(person);
     }
   }
-  solver.remaining();
+  solver.check();
   return { solver, unread, meanings };
 }
 export { Contradiction };

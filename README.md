@@ -5,7 +5,7 @@ Watch five daily puzzle games being solved one step at a time, with the reason f
 | Tab | What the solver shows | Yours to enter | Playable |
 | --- | --- | --- | --- |
 | Sudoku | One cell at a time, and the rule that settles it | A puzzle | Yes |
-| Clues by Sam | How each clue cuts down 1,048,576 possible boards, and which clues prove each card | Your own board, one card at a time | Yes |
+| Clues by Sam | Each clue as clauses of logic, and a proof by contradiction for every card. It never guesses | Your own board, one card at a time | Yes |
 | Wordle | Its guesses for your word, by a greedy method or a near-optimal one that looks ahead | A five-letter word | |
 | Pangram Hunt | A dictionary cut down one rule at a time | Seven letters | Yes |
 | Alphaguess | The dictionary halved until one word is left | A word | Yes |

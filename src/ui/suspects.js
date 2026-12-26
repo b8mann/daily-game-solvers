@@ -1,7 +1,5 @@
 import { h, icon } from "./dom.js";
 
-export const OPPOSITE = { innocent: "a criminal", criminal: "innocent" };
-
 /**
  * The 5x4 board. `known` maps a person's number to a label; `clues` puts what each open
  * suspect said on their own card. `onpick` makes cards clickable.

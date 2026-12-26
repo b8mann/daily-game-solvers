@@ -50,6 +50,12 @@ main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 24
 select { font: 600 16px/1 var(--text); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; min-height: 46px; padding: 0 12px; flex: 1; min-width: 0; max-width: 320px; cursor: pointer; }
 .setup .error { width: 100%; font-size: 16px; }
 .setup .error:empty { display: none; }
+.proof, .proof ol { padding-left: 1.4em; display: grid; gap: 8px; margin-top: 12px; }
+.proof ol { margin-top: 6px; border-left: 2px solid var(--line); }
+.proof li::marker { font-weight: 700; color: var(--soft); }
+.words .clause { margin-top: 3px; font-weight: 600; overflow-wrap: anywhere; }
+.clause s { font-weight: 400; color: var(--soft); text-decoration: line-through 2px var(--red); }
+.words .case { margin-top: 8px; font-weight: 600; }
 .clock { font-variant-numeric: tabular-nums; }
 .clock b { background: var(--evidence); padding: 2px 8px; border-radius: 4px; }
 .fine { font-size: 16px; color: var(--soft); }
@@ -244,6 +250,11 @@ button.link:hover:not(:disabled) { background: none; color: var(--cover); }
 footer { background: var(--paper); border-top: 1px solid var(--line); padding: 18px 24px; font-size: 16px; color: var(--soft); }
 footer p { max-width: 1232px; margin: 0 auto; }
 
+/* Long proofs scroll past the board, and the player's buttons stay in reach. */
+@media (min-width: 861px) and (min-height: 760px) {
+  .watching .stage { position: sticky; top: 16px; }
+  .watching .controls { position: sticky; bottom: 0; background: var(--paper); padding-bottom: 16px; }
+}
 @media (max-width: 1080px) {
   header { flex-direction: column; align-items: flex-start; gap: 10px; padding: 14px 16px 10px; }
   nav { width: 100%; }

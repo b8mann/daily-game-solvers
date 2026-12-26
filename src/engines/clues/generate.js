@@ -64,10 +64,12 @@ function attempt(random, rules) {
     for (let tries = 0, tested = 0; tries < 400 && tested < 12; tries++) {
       const text = sentence(random, grid, p);
       if (used.has(text)) continue;
-      const { meaning } = parser.parse(text, p), test = compile(grid, meaning);
-      if (!test(world)) continue;
+      const { meaning } = parser.parse(text, p);
+      if (!compile(grid, meaning)(world)) continue;
       tested++;
-      const gain = solver.deduce(test);
+      solver.tellClue(p, meaning);
+      const gain = solver.deduce();
+      solver.dropClue(p);
       if (gain.size && (!best || gain.size < best.gain.size)) best = { text, meaning, gain };
     }
     if (!best) continue;

@@ -11,7 +11,7 @@ const el = (tag, ...kids) => {
   e.append(...kids);
   return e;
 };
-const OPERATORS = new Set([..."=≠<>≤≥∈∉⊆∩∪∖∧∨¬⇒⇔∀∃∑+−·×÷(){}[]|:,;…⌊⌋⌈⌉→←↑↓⊢⊥≡∅"].concat("mod", "argmax", "argmin", "min", "log"));
+const OPERATORS = new Set([..."=≠<>≤≥∈∉⊆∩∪∖∧∨¬⇒⇔∀∃∑+−·×÷(){}[]|:,;…⌊⌋⌈⌉→←↑↓⊢⊨⊥≡∅"].concat("mod", "argmax", "argmin", "min", "log"));
 
 function token(t) {
   if (t.startsWith("'")) return el("mtext", t.slice(1).replaceAll("~", "\u00a0"));

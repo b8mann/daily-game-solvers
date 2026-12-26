@@ -1,10 +1,11 @@
 import { SIZE } from "../engines/clues/grid.js";
 import { Contradiction, readPeople, solveCards } from "../engines/clues/own.js";
-import { button, count, h, plural } from "./dom.js";
+import { button, h, plural } from "./dom.js";
 import { clueMath, proofMath } from "./clue-math.js";
 import { formula } from "./math.js";
 import { playing, say } from "./page.js";
-import { OPPOSITE, suspects } from "./suspects.js";
+import { proofView } from "./proof.js";
+import { suspects } from "./suspects.js";
 
 const KEY = "clues-own";
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
@@ -52,7 +53,7 @@ export function enterOwn(ui, rules, leave) {
     } catch (e) {
       if (!(e instanceof Contradiction)) throw e;
       ui.stage.replaceChildren(suspects({ people: all, clues: said, known, evidence: [cards.at(-1).person] }));
-      say(ui.words, { title: "Something doesn't add up", body: [h("p", `No board fits every card. ${name(cards.at(-1).person)}'s card was the last one added, so check its verdict and clue first.`),
+      say(ui.words, { title: "Something doesn't add up", body: [h("p", `These cards can't all be true. ${name(cards.at(-1).person)}'s card was the last one added, so check its verdict and clue first.`),
         clueOf(cards.at(-1).person) && quote(cards.at(-1).person)] });
       return playing(ui.controls, h("div.buttons", button("Undo last card", "arrow-counter-clockwise", () => { cards.pop(); keep(); solve(); }, "go")));
     }
@@ -80,10 +81,10 @@ export function enterOwn(ui, rules, leave) {
     else if (next) {
       const [p, label] = next;
       say(ui.words, { note: `${plural(moves.length, "card")} can be proved now`, title: [`${name(p)} must be `, h("mark", { class: label }, label)], body: [
-        h("p", because.length ? `Suppose ${name(p)} were ${OPPOSITE[label]}. With the cards already open, ${because.length === 1 ? "this clue could not be true" : `these ${because.length} clues could not all be true`}:` : ""),
+        h("p", `With the cards already open, ${because.length === 1 ? "this clue proves it" : `these ${because.length} clues prove it together`}:`),
         ...because.map((q) => { const b = quote(q); b.append(formula(...clueMath(solver.grid, meanings.get(q)))); return b; }),
-        because.length > 0 && formula(...proofMath(because.map(name), name(p), label)), h("p.big", h("b", count(solver.remaining().length)), " of 1,048,576 boards still fit."), ...warn] });
-    } else say(ui.words, { title: "Nothing is proved yet", body: [h("p", "Two or more boards still fit, and they disagree about everyone left. Check that every open card's clue is in."), ...warn] });
+        proofView(solver.prove(p, label, because), name, p, label), formula(...proofMath(because.map(name), name(p), label)), ...warn] });
+    } else say(ui.words, { title: "Nothing is proved yet", body: [h("p", "Everyone left could still be either, as far as the open clues say. Check that every open card's clue is in."), ...warn] });
     playing(ui.controls, h("div.buttons", next && button(`Open ${name(next[0])}'s card`, "play", () => open(...next), "go")));
   }
 
