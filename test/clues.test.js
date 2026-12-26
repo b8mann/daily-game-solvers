@@ -1,0 +1,57 @@
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import test from "node:test";
+import { generate } from "../src/engines/clues/generate.js";
+import { Grid, SIZE } from "../src/engines/clues/grid.js";
+import { compile } from "../src/engines/clues/meaning.js";
+import { Parser, UnknownClue } from "../src/engines/clues/parser.js";
+import { Contradiction, Solver, walkthrough } from "../src/engines/clues/solver.js";
+import { seeded } from "../src/engines/random.js";
+
+const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
+const rules = json("../data/clue-rules.json"), fixture = json("./clues-fixture.json");
+const grid = new Grid(fixture.people.map(([name, profession]) => ({ name, profession })));
+const parser = new Parser(grid, rules), at = (n) => grid.index.get(n.toLowerCase());
+
+test("clues read and mean the same as in the Python engine", () => {
+  for (const [text, speaker, meaning, truth] of fixture.clues) {
+    const got = parser.parse(text, speaker).meaning;
+    assert.deepEqual(got, meaning, text);
+    const holds = compile(grid, got);
+    assert.equal(fixture.boards.map((b) => (holds(b) ? 1 : 0)).join(""), truth, text);
+  }
+});
+
+test("unreadable clues are refused and jokes are skipped", () => {
+  assert.throws(() => parser.parse("Every second criminal likes jazz"), UnknownClue);
+  assert.deepEqual(parser.parse("Nice weather today! Ada is innocent."), { meaning: ["is", 0, "innocent"], skipped: ["Nice weather today!"] });
+});
+
+test("a proof names only the clues it needs", () => {
+  const s = new Solver(grid);
+  s.tellClue("noise", ["count", ["of", ["row", 4], "criminal"], ["=", 2]]);
+  s.tellClue("a", ["count", ["of", ["neighbors", at("Hugo")], "innocent"], ["=", 3]]);
+  s.tellClue("b", ["count", ["of", ["and", ["neighbors", at("Hugo")], ["above", at("Seth")]], "innocent"], ["=", 1]]);
+  assert.deepEqual([...s.deduce()], [[at("Dev"), "innocent"], [at("Lena"), "innocent"]]);
+  assert.deepEqual(s.explain(at("Dev"), "innocent"), ["a", "b"]);
+});
+
+test("impossible boards are reported", () => {
+  const s = new Solver(grid);
+  s.tellClue(1, ["count", ["of", ["row", 0], "criminal"], ["=", 3]]);
+  s.tellClue(2, ["count", ["of", ["row", 0], "innocent"], ["=", 3]]);
+  assert.throws(() => s.deduce(), Contradiction);
+});
+
+test("generated boards solve without guessing, and every proof is right", () => {
+  for (let i = 0; i < 12; i++) {
+    const g = generate(seeded(`c${i}`), rules), w = walkthrough(g, rules);
+    assert.ok(w.solved);
+    const proofs = w.steps.filter((s) => s.kind === "proof");
+    assert.equal(proofs.length, SIZE - 1);
+    for (const p of proofs) {
+      assert.equal(p.label, g.labels[p.person]);
+      assert.ok(p.because.length > 0);
+    }
+  }
+});
