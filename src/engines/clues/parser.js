@@ -149,7 +149,8 @@ export class Parser {
       if (!t) continue;
       const c = this.sentence(t);
       if (c) {
-        compile(this.grid, c);          // throws if the meaning is not usable
+        // "Between" two people who aren't in line, for example.
+        try { compile(this.grid, c); } catch { throw new UnknownClue(raw); }
         found.push(c);
       } else if (/criminal|innocent|guilty/.test(t)) throw new UnknownClue(raw);
       else skipped.push(raw);

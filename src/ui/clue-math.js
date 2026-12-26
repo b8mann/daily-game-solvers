@@ -40,6 +40,7 @@ export function clueMath(grid, meaning) {
     switch (op) {
       case "nothing": return [];
       case "is": return [eq`${crim("criminal", who(a[0]))} = ${a[1] === "criminal" ? 1 : 0}`];
+      case "size": return a[0][0] === "and" && a[0][1][0] === "one" ? [eq`${who(a[0][1][1])} ∈ ${set(a[0][2])}`] : [eq`| ${set(a[0])} | = ${a[1]}`];
       case "count": return [test(tally(a[0]), a[1])];
       case "more": return [eq`${tally(a[0])} > ${tally(a[1])}`];
       case "equal": return [eq`${tally(a[0])} = ${tally(a[1])}`];

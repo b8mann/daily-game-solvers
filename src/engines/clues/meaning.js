@@ -46,6 +46,10 @@ export function compile(grid, [op, ...a]) {
       const of = side(a[1]);
       return (b) => ((of(b) >> a[0]) & 1) === 1;
     }
+    case "size": {
+      const right = bits(grid.members(a[0])) === a[1];   // a fact about the layout, whoever is guilty
+      return () => right;
+    }
     case "count": {
       const n = tally(grid, a[0]), ok = quantity(a[1]);
       return (b) => ok(n(b));

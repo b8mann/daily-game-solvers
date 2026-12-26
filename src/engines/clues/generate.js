@@ -1,5 +1,5 @@
 /** Makes original deduction boards. Nothing here is copied from another game's puzzles. */
-import { Grid, SIZE, step } from "./grid.js";
+import { Grid, NEIGHBORS, SIZE, bits, peopleIn, step } from "./grid.js";
 import { compile } from "./meaning.js";
 import { Parser } from "./parser.js";
 import { Solver } from "./solver.js";
@@ -19,6 +19,8 @@ function sentence(random, grid, speaker) {
   const { choice, below } = random;
   const t = choice(["criminal", "innocent"]);
   const [p, p2] = random.shuffle(grid.people.map((x) => x.name).filter((n) => n !== grid.people[speaker].name));
+  // Someone who really is next to p2, and isn't the speaker.
+  const near2 = grid.people[choice(peopleIn(NEIGHBORS[grid.index.get(p2.toLowerCase())] & ~(1 << speaker)))].name;
   const n = 1 + below(3), m = 1 + below(4);
   const [r, r2] = random.shuffle([1, 2, 3, 4, 5]), [c, c2] = random.shuffle(["A", "B", "C", "D"]);
   const job = choice(grid.professions), s = (k) => (k === 1 ? "" : "s"), is = (k) => (k === 1 ? "is" : "are");
@@ -40,7 +42,7 @@ function sentence(random, grid, speaker) {
     () => `${p} has more ${t} neighbors than ${p2}`,
     () => `${p} and ${p2} have ${n} ${t} neighbor${s(n)} in common`,
     () => `${p} and I have an equal number of ${t} neighbors`,
-    () => `${p} is one of ${p2}'s ${m + 1} ${t} neighbors`,
+    () => `${near2} is one of ${p2}'s ${m + 1} ${t} neighbors`,
     () => `All ${t}s ${place} are connected`,
     () => `Both ${t}s in row ${r} are connected`,
     () => `Only 1 of the ${m + 1} ${t}s in row ${r} is on the edges`,
@@ -66,6 +68,8 @@ function attempt(random, rules) {
       if (used.has(text)) continue;
       const { meaning } = parser.parse(text, p);
       if (!compile(grid, meaning)(world)) continue;
+      // "All criminals here are connected" is true of a single criminal, but nobody would say it.
+      if (meaning[0] === "connected" && bits((meaning[2] === "criminal" ? world : ~world) & grid.members(meaning[1])) < 2) continue;
       tested++;
       solver.tellClue(p, meaning);
       const gain = solver.deduce();

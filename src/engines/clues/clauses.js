@@ -120,6 +120,7 @@ export class Encoder {
     switch (op) {
       case "nothing": return [];
       case "is": return [[literal(...a)]];
+      case "size": return peopleIn(this.grid.members(a[0])).length === a[1] ? [] : [[false]];   // false: no board fits
       case "count": return this.quantity(this.literals(a[0]), a[1]);
       case "more": return this.more(this.literals(a[0]), this.literals(a[1]));
       case "equal": {

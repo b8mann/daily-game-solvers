@@ -10,6 +10,7 @@ import { readPeople, solveCards } from "../src/engines/clues/own.js";
 import { Parser, UnknownClue } from "../src/engines/clues/parser.js";
 import { Contradiction, Solver, walkthrough } from "../src/engines/clues/solver.js";
 import * as slow from "./boards.js";
+import { isTrue } from "./plain.js";
 import { seeded } from "../src/engines/random.js";
 
 const json = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -17,7 +18,7 @@ const rules = json("../data/clue-rules.json"), fixture = json("./clues-fixture.j
 const grid = new Grid(fixture.people.map(([name, profession]) => ({ name, profession })));
 const parser = new Parser(grid, rules), at = (n) => grid.index.get(n.toLowerCase());
 
-test("clues read and mean the same as in the Python engine", () => {
+test("clues read and mean what they should", () => {
   for (const [text, speaker, meaning, truth] of fixture.clues) {
     const got = parser.parse(text, speaker).meaning;
     assert.deepEqual(got, meaning, text);
@@ -35,6 +36,35 @@ test("the clauses for a clue allow exactly the boards the clue allows", () => {
       assert.equal(new Dpll(all, SIZE + encoder.helpers.size, facts).conflict ? "0" : "1", truth[i], text);
     });
   }
+});
+
+test("every clue on our boards is true, read straight off the board, and means the same to the solver", () => {
+  const random = seeded("plain"), forms = new Set();
+  for (const g of [...json("../data/clue-boards.json"), ...Array.from({ length: 60 }, (_, i) => generate(seeded(`plain ${i}`), rules))]) {
+    const own = new Grid(g.people), read = new Parser(own, rules);
+    g.clues.forEach((text, p) => {
+      if (!text) return;
+      forms.add(text.replace(/\b[A-Z][a-z]+(?='s| is one| has| and)|\d/g, "_"));
+      assert.ok(isTrue(text, p, g.people, g.labels), text);
+      const all = text.match(/^All (criminal|innocent)s/);
+      const { meaning } = read.parse(text, p), test = compile(own, meaning);
+      if (all) assert.ok(g.labels.filter((l, i) => l === all[1] && (own.members(meaning[1]) >> i) & 1).length > 1, text);
+      for (let k = 0; k < 60; k++) {
+        const b = random.below(1 << SIZE), labels = g.people.map((_, i) => ((b >> i) & 1 ? "criminal" : "innocent"));
+        assert.equal(test(b), isTrue(text, p, g.people, labels), text);
+      }
+    });
+  }
+  assert.ok(forms.size > 20);
+});
+
+test("a clue that is impossible on this layout is a contradiction", () => {
+  // Ada is in A1. Gita is in C2, two columns away. There are 4 bakers.
+  for (const text of ["Ada is one of Gita's 3 innocent neighbors", "Ada is one of 2 innocents in row 3", "Both persons in row 1 are criminals", "2 of the 3 bakers are innocent"]) {
+    const names = fixture.people.map(([name, profession]) => ({ name, profession }));
+    assert.throws(() => solveCards(names, [{ person: at("Hugo"), label: "innocent", clue: text }], rules), Contradiction, text);
+  }
+  assert.ok(solveCards(fixture.people.map(([name, profession]) => ({ name, profession })), [{ person: at("Hugo"), label: "innocent", clue: "Ada is one of Finn's 3 innocent neighbors" }], rules));
 });
 
 test("the logic gives the same verdicts and clues as checking every board", () => {
@@ -121,10 +151,10 @@ test("showcase boards solve and are what they say they are", () => {
   }
   const { needs, clues, runs } = Object.fromEntries(["needs", "clues", "runs"].map((k) => [k, (id) => proofs.get(id)[k]]));
   assert.deepEqual(needs("single-clues"), Array(19).fill(1));
-  assert.ok(runs("single-file").filter((n) => n === 1).length >= 17);
+  assert.deepEqual(runs("single-file"), Array(19).fill(1));
   assert.equal(clues("odds").filter((c) => c.includes("odd number")).length, 7);
-  assert.equal(clues("comparisons").filter((c) => /\bmore\b/.test(c)).length, 6);
-  assert.deepEqual(runs("landslide"), [2, 2, 2, 11, 2]);
+  assert.equal(clues("comparisons").filter((c) => /\b(more|equal)\b/.test(c)).length, 7);
+  assert.deepEqual(runs("landslide"), [1, 2, 5, 11]);
   assert.equal(Math.max(...needs("seven-clues")), 7);
 });
 
