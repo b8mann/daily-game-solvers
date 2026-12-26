@@ -3,27 +3,32 @@ import { Parser } from "../engines/clues/parser.js";
 import { Solver } from "../engines/clues/solver.js";
 import { enterOwn } from "./clues-own.js";
 import { button, count, h, plural, today } from "./dom.js";
-import { clueRules } from "./data.js";
+import { clueBoards, clueRules } from "./data.js";
 import { OPPOSITE, suspects } from "./suspects.js";
 import { clueMath, proofMath } from "./clue-math.js";
 import { formula } from "./math.js";
 import { cluesNotes } from "./notes.js";
 import { page, player, playing, say } from "./page.js";
 
-function make(seed, rules) {
+/** `from` is { seed } for a generated board or { ready } for a finished one. */
+function make(from, rules) {
   return new Promise((resolve, reject) => {
     const worker = new Worker(new URL("./clues-worker.js", import.meta.url), { type: "module" });
     worker.onmessage = (e) => { resolve(e.data); worker.terminate(); };
     worker.onerror = (e) => { reject(new Error(e.message)); worker.terminate(); };
-    worker.postMessage({ seed, rules });
+    worker.postMessage({ ...from, rules });
   });
 }
 
+const time = (ms) => (ms < 1000 ? `${ms.toFixed(ms < 10 ? 1 : 0)} ms` : `${(ms / 1000).toFixed(2)} s`);
+
 export async function mount(root) {
-  const rules = await clueRules();
-  let running, puzzle, walk;
-  const daily = `clues ${today()}`;
-  ({ puzzle, walk } = await make(daily, rules));
+  const [rules, showcase] = await Promise.all([clueRules(), clueBoards()]);
+  const DAILY = { id: "today", name: "Today's board", title: "Today's 20 suspects", from: { seed: `clues ${today()}` } };
+  const RANDOM = { id: "random", name: "Random board", title: "20 new suspects" };
+  const BOARDS = [DAILY, ...showcase.map(({ id, title, about, ...ready }) => ({ id, name: title, title, about, from: { ready } })), RANDOM];
+  let running, puzzle, walk, chosen = DAILY, asked = 0;
+  ({ puzzle, walk } = await make(DAILY.from, rules));
   const ui = page(root, "Clues by Sam solver", cluesNotes());
   const name = (p) => puzzle.people[p].name;
   const quote = (p) => {
@@ -33,35 +38,51 @@ export async function mount(root) {
 
   const board = (view) => suspects({ people: puzzle.people, clues: puzzle.clues, ...view });
 
-  const setup = () => ui.setup.replaceChildren(button("Enter your own", "pencil-simple", () => { running?.stop(); enterOwn(ui, rules, () => watch()); }), button("New board", "shuffle", async (e) => {
-    const b = e.currentTarget;
-    b.disabled = true;
+  async function pick(next) {
+    const mine = ++asked;
     running?.stop();
-    try {
-      ({ puzzle, walk } = await make(`clues ${Math.random()}`, rules));
-      watch();
-    } finally { b.disabled = false; }
-  }));
+    const made = await make(next.from ?? { seed: `clues ${Math.random()}` }, rules);
+    if (mine !== asked || !root.isConnected) return;
+    ({ puzzle, walk } = made);
+    chosen = next;
+    watch();
+  }
+  const setup = () => {
+    const error = h("p.error", { role: "alert" });
+    const fresh = button("New board", "shuffle", () => change("random"));
+    const change = (id) => {
+      fresh.disabled = true;
+      pick(BOARDS.find((b) => b.id === id)).catch(() => { fresh.disabled = false; error.textContent = "That board didn't load. Try again."; });
+    };
+    ui.setup.replaceChildren(h("div.pick", h("label", { for: "board" }, "Board"), h("select", { id: "board", onchange: (e) => change(e.currentTarget.value) },
+      BOARDS.map((b) => h("option", { value: b.id, selected: b === chosen }, b.name)))),
+    fresh,
+    button("Enter your own", "pencil-simple", () => { asked++; running?.stop(); enterOwn(ui, rules, () => watch()); }), error);
+  };
 
-  function watch(isDaily = false) {
+  function watch() {
     running?.stop();
     setup();
     const { steps } = walk;
+    const clock = (ms) => h("p.clock", "Time to solve ", h("b", time(ms)), ms < walk.ms && ` of ${time(walk.ms)}`);
     running = player(ui.controls, { kinds: steps.map((s) => s.label ?? "clue"), onTry: play, show: (k) => {
       const known = new Map([[puzzle.start, puzzle.labels[puzzle.start]]]);
       for (const s of steps.slice(0, k)) if (s.kind === "proof") known.set(s.person, s.label);
       if (!k) {
         ui.stage.replaceChildren(board({ known, target: puzzle.start }));
-        say(ui.words, { title: isDaily ? "Today's 20 suspects" : "20 new suspects", body: [
+        say(ui.words, { title: chosen.title, body: [
+          chosen.about && h("p", chosen.about),
           h("p", "Each is innocent or a criminal, and every open card gives a true clue."),
-          h("p", "That makes 1,048,576 possible boards. The solver crosses out the ones each clue rules out. When everyone left agrees about a suspect, that card is proved.")] });
+          h("p", "That makes 1,048,576 possible boards. The solver crosses out the ones each clue rules out. When everyone left agrees about a suspect, that card is proved."),
+          h("p.clock", "Time to solve ", h("b", time(walk.ms))),
+          h("p.fine", "Measured just now on your device. It covers reading the clues, checking the boards and finding every proof.")] });
         return;
       }
       const s = steps[k - 1], note = `Step ${k} of ${steps.length}`;
       if (s.kind === "clue") {
         ui.stage.replaceChildren(board({ known, evidence: [s.person] }));
         say(ui.words, { note, title: `Read ${name(s.person)}'s clue`, body: [quote(s.person),
-          h("p.big", h("b", count(s.after)), s.after === 1 ? " board still fits" : " boards still fit", s.before > s.after ? `, down from ${count(s.before)}.` : ".")] });
+          h("p.big", h("b", count(s.after)), s.after === 1 ? " board still fits" : " boards still fit", s.before > s.after ? `, down from ${count(s.before)}.` : "."), clock(s.ms)] });
         return;
       }
       ui.stage.replaceChildren(board({ known, target: s.person, evidence: s.because }));
@@ -69,7 +90,8 @@ export async function mount(root) {
         h("p", `Suppose ${name(s.person)} were ${OPPOSITE[s.label]}. With the cards already open, ${s.because.length === 1 ? "this clue could not be true" : `these ${s.because.length} clues could not all be true`}:`),
         s.because.map(quote), formula(...proofMath(s.because.map(name), name(s.person), s.label)),
         h("p.big", h("b", count(s.boards)), ` of 1,048,576 ${s.boards === 1 ? "boards still fits" : "boards still fit"}.`),
-        known.size === SIZE && h("p.done", "Every suspect is settled.")].flat() });
+        known.size === SIZE && h("p.done", "Every suspect is settled."),
+        clock(known.size === SIZE ? walk.ms : s.ms)].flat() });
     } });
   }
 
@@ -111,6 +133,6 @@ export async function mount(root) {
     draw();
   }
 
-  watch(true);
-  return () => running?.stop();
+  watch();
+  return () => { asked++; running?.stop(); };
 }

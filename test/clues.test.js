@@ -57,6 +57,24 @@ test("generated boards solve without guessing, and every proof is right", () => 
   }
 });
 
+test("showcase boards solve and are what they say they are", () => {
+  const proofs = new Map();
+  for (const b of json("../data/clue-boards.json")) {
+    const w = walkthrough(b, rules);
+    assert.ok(w.solved, b.id);
+    w.steps.forEach((s, i) => assert.ok(s.ms >= (w.steps[i - 1]?.ms ?? 0) && s.ms <= w.ms));
+    const runs = w.steps.map((s) => (s.kind === "clue" ? " " : "x")).join("").trim().split(/ +/).map((r) => r.length);
+    proofs.set(b.id, { needs: w.steps.filter((s) => s.because).map((s) => s.because.length), runs, clues: b.clues.filter(Boolean) });
+  }
+  const { needs, clues, runs } = Object.fromEntries(["needs", "clues", "runs"].map((k) => [k, (id) => proofs.get(id)[k]]));
+  assert.deepEqual(needs("single-clues"), Array(19).fill(1));
+  assert.ok(runs("single-file").filter((n) => n === 1).length >= 17);
+  assert.equal(clues("odds").filter((c) => c.includes("odd number")).length, 7);
+  assert.equal(clues("comparisons").filter((c) => /\bmore\b/.test(c)).length, 6);
+  assert.deepEqual(runs("landslide"), [2, 2, 2, 11, 2]);
+  assert.equal(Math.max(...needs("eight-clues")), 8);
+});
+
 test("a typed-in board solves card by card", () => {
   const g = generate(seeded("own"), rules);
   const { people } = readPeople(g.people.map((p) => `${p.name}, ${p.profession}`).join("\n"));

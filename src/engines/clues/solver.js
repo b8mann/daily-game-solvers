@@ -89,8 +89,10 @@ export class Solver {
 /**
  * Solves a whole puzzle and records why. Each clue is read only once its card is proved.
  * Steps are { kind: "clue", person, before, after } or { kind: "proof", person, label, because, boards }.
+ * Each also has `ms`, the time from the start until the solver had finished that step.
  */
 export function walkthrough({ people, labels, clues, start }, rules) {
+  const began = performance.now(), sofar = () => performance.now() - began;
   const grid = new Grid(people), parser = new Parser(grid, rules), solver = new Solver(grid), steps = [];
   let open = [start];
   solver.tellLabel(start, labels[start]);
@@ -99,13 +101,13 @@ export function walkthrough({ people, labels, clues, start }, rules) {
       if (!clues[p]) continue;
       const before = solver.remaining().length;
       solver.tellClue(p, parser.parse(clues[p], p).meaning);
-      steps.push({ kind: "clue", person: p, before, after: solver.remaining().length });
+      steps.push({ kind: "clue", person: p, before, after: solver.remaining().length, ms: sofar() });
     }
     const found = [...solver.deduce()].map(([person, label]) => (
-      { kind: "proof", person, label, because: solver.explain(person, label), boards: solver.remaining().length }));
+      { kind: "proof", person, label, because: solver.explain(person, label), boards: solver.remaining().length, ms: sofar() }));
     for (const s of found) solver.tellLabel(s.person, s.label);
     steps.push(...found);
     open = found.map((s) => s.person);
   }
-  return { steps, solved: solver.known.size === SIZE };
+  return { steps, solved: solver.known.size === SIZE, ms: sofar() };
 }

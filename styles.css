@@ -46,6 +46,13 @@ main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 24
 .failed > * + * { margin-top: 12px; }
 
 .setup { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 28px; }
+.pick { display: flex; align-items: center; gap: 10px; width: 100%; font-weight: 600; font-size: 16px; }
+select { font: 600 16px/1 var(--text); color: var(--ink); background: var(--paper); border: 2px solid var(--ink); border-radius: 10px; min-height: 46px; padding: 0 12px; flex: 1; min-width: 0; max-width: 320px; cursor: pointer; }
+.setup .error { width: 100%; font-size: 16px; }
+.setup .error:empty { display: none; }
+.clock { font-variant-numeric: tabular-nums; }
+.clock b { background: var(--evidence); padding: 2px 8px; border-radius: 4px; }
+.fine { font-size: 16px; color: var(--soft); }
 .setup:empty { display: none; }
 .note { font-size: 16px; font-weight: 600; color: var(--soft); font-variant-numeric: tabular-nums; }
 h1, h2 { font: 700 clamp(30px, 3.4vw, 42px)/1.15 var(--hand); text-wrap: balance; }
@@ -251,7 +258,10 @@ footer p { max-width: 1232px; margin: 0 auto; }
   .maths math { font-size: .95em; }
   .why { min-height: 0; margin: 0 -16px; padding: 12px 16px 0; }
   .setup { margin-bottom: 18px; }
-  .watching .setup:not(:has(.ask)) { order: 1; margin: 20px 0 0; }
+  .watching .setup:not(:has(.ask, .pick)) { order: 1; margin: 20px 0 0; }
+  .watching .setup:has(.pick) { display: contents; }
+  .watching .pick { margin-bottom: 18px; }
+  .watching .pick ~ * { order: 1; margin-top: 10px; }
   .wide { display: none; }
   .watching .go { flex: 1; }
   .watching .try { margin-left: 0; }

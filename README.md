@@ -10,7 +10,7 @@ Watch five daily puzzle games being solved one step at a time, with the reason f
 | Pangram Hunt | A dictionary cut down one rule at a time | Seven letters | Yes |
 | Alphaguess | The dictionary halved until one word is left | A word | Yes |
 
-The puzzles are generated in the browser. Sudoku, Clues by Sam and Pangram Hunt start with the same puzzle for everyone each day. This project isn't affiliated with the makers of the games it solves.
+The puzzles are generated in the browser. The Clues tab also has six showcase boards, each picked for a different kind of reasoning. Sudoku, Clues by Sam and Pangram Hunt start with the same puzzle for everyone each day. This project isn't affiliated with the makers of the games it solves.
 
 ## Run it
 
@@ -24,7 +24,7 @@ There is nothing to install or build. Serve the folder and open it:
 
 - `src/engines/`: the solvers. They don't touch the page, so they run anywhere.
 - `src/ui/`: one file per tab, with the shared step player in `page.js`. `notes.js` holds the rules and the math, and `math.js` draws the equations.
-- `data/`: word lists, clue rules and the Wordle opening guesses. See `data/SOURCES.md`.
+- `data/`: word lists, clue rules, showcase Clues boards and the Wordle opening guesses. See `data/SOURCES.md`.
 - `originals/`: the first Python versions of the word solvers.
 
 Fonts and icons are open source. Their licenses are in `licenses/`.
