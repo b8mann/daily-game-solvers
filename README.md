@@ -6,7 +6,7 @@ Watch five daily puzzle games being solved one step at a time, with the reason f
 | --- | --- | --- | --- |
 | Sudoku | One cell at a time, and the rule that settles it | A puzzle | Yes |
 | Clues by Sam | How each clue cuts down 1,048,576 possible boards, and which clues prove each card | Your own board, one card at a time | Yes |
-| Wordle | Its guesses for your word, and the words each one leaves | A five-letter word | |
+| Wordle | Its guesses for your word, by a greedy method or a near-optimal one that looks ahead | A five-letter word | |
 | Pangram Hunt | A dictionary cut down one rule at a time | Seven letters | Yes |
 | Alphaguess | The dictionary halved until one word is left | A word | Yes |
 
@@ -24,7 +24,7 @@ There is nothing to install or build. Serve the folder and open it:
 
 - `src/engines/`: the solvers. They don't touch the page, so they run anywhere.
 - `src/ui/`: one file per tab, with the shared step player in `page.js`. `notes.js` holds the rules and the math, and `math.js` draws the equations.
-- `data/`: word lists and clue rules. See `data/SOURCES.md`.
+- `data/`: word lists, clue rules and the Wordle opening guesses. See `data/SOURCES.md`.
 - `originals/`: the first Python versions of the word solvers.
 
 Fonts and icons are open source. Their licenses are in `licenses/`.

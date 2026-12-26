@@ -5,6 +5,7 @@
   "engines": { "node": ">=22" },
   "scripts": {
     "test": "node --test test/*.test.js",
-    "words": "node tools/build-words.js"
+    "words": "node tools/build-words.js",
+    "opening": "node tools/build-opening.js"
   }
 }

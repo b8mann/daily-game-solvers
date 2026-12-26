@@ -25,6 +25,7 @@ async function route() {
   leave?.();
   leave = null;
   document.body.dataset.game = game.id;
+  document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.body).getPropertyValue("--head").trim();
   document.title = `${game.name} | Daily Game Solvers`;
   for (const a of tabs.children) {
     if (a.dataset.tab === game.id) {

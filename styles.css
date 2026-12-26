@@ -20,16 +20,23 @@ a { color: inherit; text-underline-offset: .2em; }
 .skip:focus { top: 12px; }
 .icon { width: 1.25em; height: 1.25em; fill: currentColor; flex: none; }
 
-header { background: var(--cover); color: #fff; }
+/* The header takes on the colors of the game's own site. */
+body { --head: var(--cover); --head-text: #fff; --head-hover: #1c3499; }
+body[data-game="sudoku"] { --head: #fb9b00; --head-text: #121212; --head-hover: #ffb43d; }
+body[data-game="clues"] { --head: #1a1d24; --head-text: #f3f3f3; --head-hover: #323b3b; --head-tab: #57a282; --head-tab-text: #10141a; }
+body[data-game="wordle"] { --head: #6aaa64; --head-text: #121213; --head-hover: #83bd7d; }
+body[data-game="pangram"] { --head: #f7da21; --head-text: #121212; --head-hover: #ffe95e; }
+body[data-game="alphaguess"] { --head: #ff1493; --head-text: #120009; --head-hover: #ff56b0; }
+header { background: var(--head); color: var(--head-text); transition: background-color .3s var(--ease); }
 header { display: flex; align-items: center; justify-content: space-between; gap: 24px; padding: 14px max(24px, calc((100% - 1232px) / 2)); }
-header :focus-visible { outline-color: #fff; }
+header :focus-visible { outline-color: var(--head-text); }
 .brand { font: 700 23px/1.2 var(--hand); text-decoration: none; white-space: nowrap; }
 nav { display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
 nav a { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; border-radius: 8px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
-nav a:hover { background: #1c3499; }
-nav a[aria-current] { background: #fff; color: var(--ink); }
+nav a:hover { background: var(--head-hover); }
+nav a[aria-current] { background: var(--head-tab, #fff); color: var(--head-tab-text, #121212); }
 nav a:focus-visible { outline-offset: -3px; }
-nav a[aria-current]:focus-visible { outline-color: var(--cover); outline-offset: -5px; }
+nav a[aria-current]:focus-visible { outline-color: var(--head-tab-text, #121212); outline-offset: -5px; }
 
 main { flex: 1; width: 100%; max-width: 1280px; margin: 0 auto; padding: 32px 24px 40px; }
 .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: start; }
@@ -147,6 +154,13 @@ textarea::placeholder { color: var(--soft); }
 .key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 20px; padding: 0; list-style: none; font-size: 16px; }
 .key li { display: flex; align-items: center; gap: 8px; background: var(--paper); }
 .key .tile { width: 22px; border-width: 2px; border-radius: 4px; }
+.methods { display: flex; width: 100%; margin-bottom: 8px; }
+.methods button { border-radius: 0; }
+.methods button:first-child { border-radius: 10px 0 0 10px; }
+.methods button:last-child { border-radius: 0 10px 10px 0; border-left: 0; }
+.methods button[aria-pressed="true"], .methods button[aria-pressed="true"]:hover { background: var(--ink); color: #fff; }
+.sizes { display: flex; align-items: flex-end; gap: 1px; height: 64px; max-width: 460px; border-bottom: 2px solid var(--ink); }
+.sizes i { flex: 1; min-width: 0; max-width: 22px; height: max(2px, calc(var(--size) * 100%)); background: var(--evidence); border: solid var(--ink); border-width: 1px 0 0; }
 .shares { display: grid; grid-template-columns: repeat(5, 56px); gap: 10px; }
 .shares div { display: flex; flex-direction: column; align-items: center; line-height: 1.25; font-variant-numeric: tabular-nums; }
 .shares b { font: 700 22px/1.3 var(--hand); }
@@ -204,6 +218,12 @@ button.link:hover:not(:disabled) { background: none; color: var(--cover); }
 .notes > section:focus { outline: none; }
 .notes h2 { margin-bottom: 18px; }
 .notes h3 { font: 700 24px/1.25 var(--hand); margin: 34px 0 8px; }
+.notes h4 { font: 700 18px/1.3 var(--text); margin: 22px 0 4px; }
+.notes table { border-collapse: collapse; margin-top: 18px; font-variant-numeric: tabular-nums; }
+.notes table + .source { margin-top: 18px; }
+.notes caption { text-align: left; font-weight: 600; padding-bottom: 6px; }
+.notes th, .notes td { border: 1.5px solid var(--line); padding: 6px 14px; text-align: left; }
+.notes thead th { font-size: 16px; }
 .notes h2 + section h3 { margin-top: 0; }
 .notes p { max-width: 42em; }
 .notes p + p, .notes .formula + p, .notes ol + p { margin-top: 14px; }

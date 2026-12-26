@@ -3,12 +3,13 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 import * as alphabet from "../src/engines/alphabet.js";
 import * as five from "../src/engines/fiveletter.js";
+import * as tree from "../src/engines/fiveletter-tree.js";
 import { seeded } from "../src/engines/random.js";
 import * as seven from "../src/engines/sevenletter.js";
 import * as sudoku from "../src/engines/sudoku.js";
 
 const read = (f) => readFileSync(new URL(`../data/${f}`, import.meta.url), "utf8").split("\n");
-const words = read("words.txt"), common = read("common.txt");
+const words = read("words.txt"), common = read("common.txt"), fives = words.filter((w) => w.length === 5);
 
 test("five letters: repeated letters are marked only as often as they occur", () => {
   assert.deepEqual(five.mark("abbey", "babes"), [2, 2, 1, 1, 0]);
@@ -31,6 +32,36 @@ test("five letters: every walkthrough ends on the answer and each turn shrinks t
 
 test("five letters: an uncommon answer is still found", () => {
   assert.equal(five.walkthrough("xylyl", common.filter((w) => w.length === 5)).at(-1).guess, "xylyl");
+});
+
+test("five letters: the number for a set of marks matches the marks", () => {
+  const random = seeded("marks"), pick = () => random.choice(fives);
+  for (let k = 0; k < 20000; k++) {
+    const answer = pick(), guess = pick();
+    assert.equal(tree.code(answer, guess), five.mark(answer, guess).reduce((s, m, i) => s + m * 3 ** i, 0), `${answer} ${guess}`);
+  }
+});
+
+test("five letters: looking ahead matches a plain search of every guess", () => {
+  const pool = fives.filter((_, i) => i % 200 === 0), random = seeded("tree");
+  const plain = (set) => set.length === 1 ? 1 : Math.min(...pool.map((g) => {
+    const parts = [...tree.groups(set, g)];
+    return parts.length === 1 && parts[0][1].length === set.length ? Infinity : set.length + parts.reduce((s, [m, p]) => s + (m === 121 ? 0 : plain(p)), 0);
+  }));
+  for (let k = 0; k < 12; k++) {
+    const set = [...new Set(Array.from({ length: 6 }, () => random.choice(pool)))];
+    assert.equal(tree.bestGuess(set, pool).cost, plain(set), set.join(" "));
+  }
+});
+
+test("five letters: looking ahead finds everyday and uncommon answers", () => {
+  const list = common.filter((w) => w.length === 5), opening = JSON.parse(readFileSync(new URL("../data/five-opening.json", import.meta.url), "utf8"));
+  for (const answer of [...list.filter((_, i) => i % 10 === 0), "xylyl", "jazzy", "fazed", opening.guess]) {
+    const turns = tree.lookAhead(answer, list, fives, opening);
+    assert.equal(turns.at(-1).guess, answer);
+    assert.ok(turns.length <= (answer === "fazed" ? 7 : 6), `${answer} took ${turns.length}`);
+    for (const t of turns) assert.deepEqual(t.marks, five.mark(answer, t.guess));
+  }
 });
 
 test("seven letters: the rule-by-rule search matches the direct one", () => {

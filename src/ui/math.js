@@ -11,11 +11,11 @@ const el = (tag, ...kids) => {
   e.append(...kids);
   return e;
 };
-const OPERATORS = new Set([..."=≠<>≤≥∈∉⊆∩∪∖∧∨¬⇒⇔∀∃∑+−·×÷(){}[]|:,;…⌊⌋⌈⌉→←↑↓⊢⊥≡∅"].concat("mod", "argmax", "argmin", "log"));
+const OPERATORS = new Set([..."=≠<>≤≥∈∉⊆∩∪∖∧∨¬⇒⇔∀∃∑+−·×÷(){}[]|:,;…⌊⌋⌈⌉→←↑↓⊢⊥≡∅"].concat("mod", "argmax", "argmin", "min", "log"));
 
 function token(t) {
   if (t.startsWith("'")) return el("mtext", t.slice(1).replaceAll("~", "\u00a0"));
-  const under = t.match(/^(∑|argmax|argmin|⋀)\[(.+)\]$/);
+  const under = t.match(/^(∑|argmax|argmin|min|⋀)\[(.+)\]$/);
   if (under) {
     const e = el("munder", el("mo", under[1]), row(under[2].split("~")));
     e.firstChild.setAttribute("movablelimits", "false");

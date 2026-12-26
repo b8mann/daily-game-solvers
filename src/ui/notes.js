@@ -3,7 +3,7 @@ import { count, h } from "./dom.js";
 import { eq, formula, over, power } from "./math.js";
 
 const p = (...text) => h("p", ...text);
-const code = (file) => h("p.source", "Code: ", h("a", { href: `https://github.com/b8mann/daily-game-solvers/blob/main/src/engines/${file}` }, `src/engines/${file}`));
+const code = (files) => h("p.source", "Code: ", [files].flat().flatMap((f, i) => [i ? ", " : "", h("a", { href: `https://github.com/b8mann/daily-game-solvers/blob/main/src/engines/${f}` }, `src/engines/${f}`)]));
 const steps = (...items) => h("ol", items.map((i) => h("li", ...[i].flat())));
 
 function notes({ rules, formulation, equations, algorithm, file }) {
@@ -87,16 +87,30 @@ export const fiveNotes = (n) => notes({
   equations: [
     p("After guess g gets marks m, only the matching class survives:"),
     formula(eq`W_t~+~1 = { w ∈ W_t : μ ( w , g_t ) = m_t }`),
-    p("To choose a guess, measure how common each letter is in each place among the words left:"),
+    h("h4", "Greedy"),
+    p("Measure how common each letter is in each place among the words left:"),
     formula(eq`F_i ( ℓ ) = ${over(eq`| { w ∈ W : w_i = ℓ } |`, eq`| W |`)}`),
     p("A word's score adds up its five letters and divides by a penalty for repeats, where d(w) is its number of different letters:"),
     formula(eq`s ( w ) = ${over(eq`∑[i~=~1..5] F_i ( w_i )`, eq`6 − d ( w )`)}`, eq`g = argmax[w~∈~W] s ( w )`),
+    h("h4", "Near-optimal"),
+    p("Let cost(W) be the fewest guesses that finish the game, added up over every word in W. Each word pays for this guess, then for the class it lands in, W with marks m:"),
+    formula(eq`cost ( W ) = | W | + min[g~∈~G] ∑[m~≠~★] cost ( W_m )`, eq`cost ( ∅ ) = 0`),
+    p("★ is all five letters right, which ends the game. G is all 8,618 five-letter words in the dictionary, not only the ones still possible. The average number of guesses is cost(W) ÷ |W|."),
   ],
   algorithm: [
+    h("h4", "Greedy"),
     steps("Compute F from the words left.", "Guess the word with the highest score.", "Get the marks, and keep only the words that would have produced exactly those marks.", "Repeat until the guess is the answer."),
-    p("This is a greedy method. It picks likely letters, not the guess that splits W best, so it isn't optimal. Run on all 3,433 everyday words, it averages 4.04 guesses, and 145 words take more than six."),
+    h("h4", "Near-optimal"),
+    steps("Sort the guesses by how evenly they split W.",
+      ["Give each guess a lower bound. A class of n words needs at least 2n − 1 guesses: one word now, the rest next time. ", formula(eq`cost ( W ) ≥ 2 | W | − 1`)],
+      "Work out the real cost of a guess by solving each class the same way. Skip any guess whose bound is no better than the best cost so far.",
+      "Remember every set already solved, since many paths lead to the same one."),
+    p("From the third guess on, this checks every guess, so no other choice has a lower average. The first two come from a narrower search done in advance: 60 openers, then up to 250 replies to each set of marks for the best three. A better pair could exist outside those limits, so the method is near-optimal, not proved optimal."),
+    h("table", h("caption", "Both methods on all 3,433 everyday words"),
+      h("thead", h("tr", h("th", { scope: "col" }, "Method"), h("th", { scope: "col" }, "Average"), h("th", { scope: "col" }, "Worst"), h("th", { scope: "col" }, "Over six"))),
+      h("tbody", [["Greedy", "4.04", "13", "145"], ["Near-optimal", "3.59", "7", "1"]].map(([m, ...cells]) => h("tr", h("th", { scope: "row" }, m), cells.map((c) => h("td", c)))))),
   ],
-  file: "fiveletter.js",
+  file: ["fiveletter.js", "fiveletter-tree.js"],
 });
 
 export const sevenNotes = (n) => notes({
