@@ -17,21 +17,24 @@ export function readPeople(text) {
   return { people };
 }
 
-/** cards: [{ person, label, clue }]. Returns { solver, unread } or throws Contradiction. */
+/** cards: [{ person, label, clue }]. Returns { solver, unread, meanings } or throws Contradiction. */
 export function solveCards(people, cards, rules) {
-  const grid = new Grid(people), parser = new Parser(grid, rules), solver = new Solver(grid), unread = [];
+  const grid = new Grid(people), parser = new Parser(grid, rules), solver = new Solver(grid), unread = [], meanings = new Map();
   for (const { person, label, clue } of cards) {
     solver.tellLabel(person, label);
     if (!clue) continue;
     try {
       const { meaning } = parser.parse(clue, person);
-      if (meaning[0] !== "nothing") solver.tellClue(person, meaning);
+      if (meaning[0] !== "nothing") {
+        solver.tellClue(person, meaning);
+        meanings.set(person, meaning);
+      }
     } catch (e) {
       if (!(e instanceof UnknownClue)) throw e;
       unread.push(person);
     }
   }
   solver.remaining();
-  return { solver, unread };
+  return { solver, unread, meanings };
 }
 export { Contradiction };

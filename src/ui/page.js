@@ -3,9 +3,14 @@ import { button, h, icon, iconButton } from "./dom.js";
 
 const PACE = 2200;
 
-export function page(root, title) {
+export function page(root, title, notes) {
+  const jump = (label, id) => h("button.link", { type: "button", onclick: () => {
+    const to = root.querySelector(`#${id}`);
+    to.scrollIntoView();
+    to.focus({ preventScroll: true });
+  } }, label);
   const stage = h("div.stage"), setup = h("div.setup"), words = h("div.words"), controls = h("div.controls");
-  root.replaceChildren(h("h1.hidden", title), h("div.layout", stage, h("section.why", { "aria-label": "Explanation" }, setup, words, controls)));
+  root.replaceChildren(h("h1.hidden", title), h("div.layout", stage, h("section.why", { "aria-label": "Explanation" }, h("div.jumps", jump("How to play", "rules"), jump("The math", "maths")), setup, words, controls)), h("div.notes", notes));
   return { stage, setup, words, controls };
 }
 

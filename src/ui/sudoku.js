@@ -1,27 +1,34 @@
 import { seeded } from "../engines/random.js";
 import { PEERS, UNITS, conflicts, generate, nextStep, solutions, walkthrough } from "../engines/sudoku.js";
 import { button, h, list, today } from "./dom.js";
+import { eq, formula } from "./math.js";
+import { sudokuNotes } from "./notes.js";
 import { page, player, playing, say } from "./page.js";
 
 const where = (c) => `row ${Math.floor(c / 9) + 1}, column ${(c % 9) + 1}`;
 const cap = (s) => s[0].toUpperCase() + s.slice(1);
+
+const commas = (list) => list.flatMap((v, i) => (i ? [",", String(v)] : [String(v)]));
 
 /** The words and the cells to point at for one step. */
 function reason(board, s) {
   if (s.because === "only-option") {
     const seen = [...new Set(s.cells.map((c) => board[c]))].sort();
     return { title: ["Only ", h("mark", String(s.value)), " fits here"], cells: s.cells,
-      text: `${cap(where(s.cell))} already sees ${list(seen)} in its row, column and box. That leaves ${s.value}.` };
+      text: `${cap(where(s.cell))} already sees ${list(seen)} in its row, column and box. That leaves ${s.value}.`,
+      math: [eq`D ( c ) = { 1 , … , 9 } ∖ { ${commas(seen)} } = { ${s.value} }`] };
   }
   if (s.because === "only-place") {
     const open = s.cells.filter((c) => !board[c] && c !== s.cell);
     const blockers = [...board.keys()].filter((c) => board[c] === s.value && open.some((o) => PEERS[o].includes(c)));
     return { title: ["The ", h("mark", String(s.value)), ` in ${s.unit} goes here`], cells: blockers, unit: s.cells,
       text: open.length ? `${cap(s.unit)} still needs a ${s.value}. Every other empty cell in it already shares a row, column or box with one of the marked ${s.value}s.`
-        : `This is the last empty cell in ${s.unit}.` };
+        : `This is the last empty cell in ${s.unit}.`,
+      math: [eq`| { c ∈ U : ${s.value} ∈ D ( c ) } | = 1 '~~~ U = ${`'${s.unit.replace(" ", "~")}`}`] };
   }
   return { title: ["It has to be ", h("mark", String(s.value))], cells: [],
-    text: `No single rule settles ${where(s.cell)}, so the solver tried its other ${s.ruledOut.length === 1 ? "option" : "options"}, ${list(s.ruledOut)}, and followed each one until the puzzle broke. Only ${s.value} survives.` };
+    text: `No single rule settles ${where(s.cell)}, so this step uses the full search. It covered every branch and found no solution with ${list(s.ruledOut, "or")} here.`,
+    math: [eq`D ( c ) = { ${commas([...s.ruledOut, s.value].sort())} }`, eq`f ( c ) ∉ { ${commas(s.ruledOut)} } ⇒ f ( c ) = ${s.value}`] };
 }
 
 function grid({ board, given, mark = {}, onpick }) {
@@ -36,7 +43,7 @@ function grid({ board, given, mark = {}, onpick }) {
 }
 
 export function mount(root) {
-  const ui = page(root, "Sudoku solver");
+  const ui = page(root, "Sudoku solver", sudokuNotes());
   let puzzle, solution, running, keys = null;
   const listen = (fn) => {
     if (keys) removeEventListener("keydown", keys);
@@ -58,12 +65,12 @@ export function mount(root) {
       if (!k) {
         ui.stage.replaceChildren(grid({ board: puzzle, given: puzzle }));
         say(ui.words, { title: daily ? "Today's sudoku" : "A sudoku to solve", body: [
-          h("p", `${steps.length} empty cells. The solver looks for a cell with one possible number, then for a number with one possible place. It only tests options when neither works.`)] });
+          h("p", `${steps.length} empty cells. The solver looks for a cell with one possible number, then for a number with one possible place. When neither works, it uses the result of a full search.`)] });
         return;
       }
       const s = steps[k - 1], r = reason(boards[k - 1], s);
       ui.stage.replaceChildren(grid({ board: boards[k], given: puzzle, mark: { target: s.cell, cells: r.cells, unit: r.unit } }));
-      say(ui.words, { note: `Step ${k} of ${steps.length}`, title: r.title, body: [h("p", r.text), k === steps.length && h("p.done", "Solved.")] });
+      say(ui.words, { note: `Step ${k} of ${steps.length}`, title: r.title, body: [h("p", r.text), formula(...r.math), k === steps.length && h("p.done", "Solved.")] });
     } });
   }
 
@@ -113,7 +120,7 @@ export function mount(root) {
         if (!s) return;
         const r = reason(board, s);
         pick(s.cell);
-        draw({ cells: r.cells, unit: r.unit }, { note: "Hint", title: r.title, body: [h("p", r.text)] });
+        draw({ cells: r.cells, unit: r.unit }, { note: "Hint", title: r.title, body: [h("p", r.text), formula(...r.math)] });
       }, "go"),
       button("Watch the solver", "play", () => watch(), "try")] });
   }

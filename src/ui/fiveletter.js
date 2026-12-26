@@ -1,15 +1,24 @@
 import { ELSEWHERE, RIGHT, walkthrough } from "../engines/fiveletter.js";
 import { count, h, plural } from "./dom.js";
 import { allWords, commonWords } from "./data.js";
+import { eq, formula, over } from "./math.js";
+import { fiveNotes } from "./notes.js";
 import { askFor, page, player, say } from "./page.js";
 
 const NAMES = { 0: "not in the word", [RIGHT]: "right place", [ELSEWHERE]: "in the word, wrong place" };
 const CLASS = { 0: "absent", [RIGHT]: "right", [ELSEWHERE]: "elsewhere" };
 const TRIES = 6;
 
+/** The score of a guess, with its own numbers filled in. */
+function scoreMath({ guess, share }) {
+  const different = new Set(guess).size, total = share.reduce((a, b) => a + b, 0) / (6 - different);
+  const terms = share.flatMap((v, i) => (i ? ["+", v.toFixed(2)] : [v.toFixed(2)]));
+  return eq`s ( ${`'${guess}`} ) = ${over(eq`${terms}`, eq`6 − ${different}`)} = ${total.toFixed(2)}`;
+}
+
 export async function mount(root) {
   const common = (await commonWords()).filter((w) => w.length === 5);
-  const ui = page(root, "Wordle solver");
+  const ui = page(root, "Wordle solver", fiveNotes(common.length));
   let running;
 
   const tiles = (word, marks, cls = "") => h("div.guess", { class: cls }, [...word].map((l, i) =>
@@ -34,6 +43,7 @@ export async function mount(root) {
       say(ui.words, { note: `Guess ${k} of ${turns.length}`, title: found ? ["Found ", h("mark", answer)] : ["Try ", h("mark", t.guess)], body: [
         h("p", t.before === 1 ? "Only one word still fits every mark so far." : `Best of ${plural(t.before, "word")} left. This is how many of them have the same letter in the same place:`),
         t.before > 1 && h("div.shares", [...t.guess].map((l, i) => h("div", h("span.bar", { style: `--share:${t.share[i]}` }), h("b", l), h("span", `${Math.round(t.share[i] * 100)}%`)))),
+        t.before > 1 && formula(scoreMath(t)),
         !found && h("p.big", h("b", count(t.after)), t.after === 1 ? " word fits the marks." : " words fit the marks."),
         !found && h("p.chips", t.next.map((w) => h("span", w)), t.after > t.next.length && h("span.more", `and ${count(t.after - t.next.length)} more`)),
         found && h("p.done", k <= TRIES ? `Solved in ${k}.` : `Solved in ${k}, but Wordle only allows ${TRIES}. It would have lost this one.`)] });

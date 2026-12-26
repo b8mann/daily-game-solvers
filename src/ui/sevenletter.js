@@ -2,11 +2,13 @@ import { seeded } from "../engines/random.js";
 import { generate, isPangram, score, solve, walkthrough } from "../engines/sevenletter.js";
 import { button, count, h, iconButton, plural, today } from "./dom.js";
 import { allWords, commonWords } from "./data.js";
+import { eq, formula } from "./math.js";
+import { sevenNotes } from "./notes.js";
 import { askFor, page, player, playing, say } from "./page.js";
 
 export async function mount(root) {
   const [all, common] = await Promise.all([allWords(), commonWords()]);
-  const ui = page(root, "Pangram Hunt solver");
+  const ui = page(root, "Pangram Hunt solver", sevenNotes(all.length));
   let letters, running, keys = null;
   const listen = (fn) => {
     if (keys) removeEventListener("keydown", keys);
@@ -35,9 +37,9 @@ export async function mount(root) {
     setup();
     const w = walkthrough(letters, all), center = letters[0].toUpperCase();
     const rules = {
-      length: ["Drop the short words", "Words need at least four letters."],
-      center: [`Keep words with ${center}`, `The center letter, ${center}, has to appear.`],
-      letters: ["Use only these letters", "One letter from outside the wheel and the word is out. Repeats are fine."],
+      length: ["Drop the short words", "Words need at least four letters.", eq`| w | ≥ 4`],
+      center: [`Keep words with ${center}`, `The center letter, ${center}, has to appear.`, eq`${`'${center}`} ∈ σ ( w )`],
+      letters: ["Use only these letters", "One letter from outside the wheel and the word is out. Repeats are fine.", eq`σ ( w ) ⊆ { ${[...letters.toUpperCase()].flatMap((l, i) => (i ? [",", `'${l}`] : [`'${l}`]))} }`],
     };
     const top = Math.log(w.start), rows = [["whole dictionary", w.start], ...w.steps.map((s) => [{ length: "long enough", center: `with ${center}`, letters: "only these letters" }[s.rule], s.count]), ["pangrams", w.pangrams.length]];
     running = player(ui.controls, { kinds: ["clue", "clue", "clue", "found"], onTry: play, show: (k) => {
@@ -48,8 +50,8 @@ export async function mount(root) {
           h("p", "A pangram uses all seven letters and scores seven extra points.")] });
       }
       if (k <= 3) {
-        const s = w.steps[k - 1], [title, text] = rules[s.rule];
-        return say(ui.words, { note: `Step ${k} of 4`, title, body: [h("p", text), h("p.chips.struck", s.sample.map((x) => h("span", x))),
+        const s = w.steps[k - 1], [title, text, test] = rules[s.rule];
+        return say(ui.words, { note: `Step ${k} of 4`, title, body: [h("p", text), formula(test), h("p.chips.struck", s.sample.map((x) => h("span", x))),
           h("p.big", h("b", count(s.removed)), " crossed out, ", h("b", count(s.count)), " left.")] });
       }
       const points = w.words.reduce((n, x) => n + score(x, letters), 0);

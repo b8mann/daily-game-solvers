@@ -5,6 +5,9 @@ import { enterOwn } from "./clues-own.js";
 import { button, count, h, plural, today } from "./dom.js";
 import { clueRules } from "./data.js";
 import { OPPOSITE, suspects } from "./suspects.js";
+import { clueMath, proofMath } from "./clue-math.js";
+import { formula } from "./math.js";
+import { cluesNotes } from "./notes.js";
 import { page, player, playing, say } from "./page.js";
 
 function make(seed, rules) {
@@ -21,11 +24,14 @@ export async function mount(root) {
   let running, puzzle, walk;
   const daily = `clues ${today()}`;
   ({ puzzle, walk } = await make(daily, rules));
-  const ui = page(root, "Clues by Sam solver");
+  const ui = page(root, "Clues by Sam solver", cluesNotes());
   const name = (p) => puzzle.people[p].name;
-  const quote = (p) => h("blockquote", h("b", name(p)), puzzle.clues[p]);
+  const quote = (p) => {
+    const grid = new Grid(puzzle.people);
+    return h("blockquote", h("b", name(p)), puzzle.clues[p], formula(...clueMath(grid, new Parser(grid, rules).parse(puzzle.clues[p], p).meaning)));
+  };
 
-  const board = (view) => suspects({ people: puzzle.people, ...view });
+  const board = (view) => suspects({ people: puzzle.people, clues: puzzle.clues, ...view });
 
   const setup = () => ui.setup.replaceChildren(button("Enter your own", "pencil-simple", () => { running?.stop(); enterOwn(ui, rules, () => watch()); }), button("New board", "shuffle", async (e) => {
     const b = e.currentTarget;
@@ -61,7 +67,7 @@ export async function mount(root) {
       ui.stage.replaceChildren(board({ known, target: s.person, evidence: s.because }));
       say(ui.words, { note, title: [`${name(s.person)} must be `, h("mark", { class: s.label }, s.label)], body: [
         h("p", `Suppose ${name(s.person)} were ${OPPOSITE[s.label]}. With the cards already open, ${s.because.length === 1 ? "this clue could not be true" : `these ${s.because.length} clues could not all be true`}:`),
-        s.because.map(quote),
+        s.because.map(quote), formula(...proofMath(s.because.map(name), name(s.person), s.label)),
         h("p.big", h("b", count(s.boards)), ` of 1,048,576 ${s.boards === 1 ? "boards still fits" : "boards still fit"}.`),
         known.size === SIZE && h("p.done", "Every suspect is settled.")].flat() });
     } });
@@ -75,12 +81,11 @@ export async function mount(root) {
       if (puzzle.clues[p]) solver.tellClue(p, parser.parse(puzzle.clues[p], p).meaning);
     };
     open(puzzle.start);
-    const clueList = () => h("div.cluelist", { tabindex: 0, role: "group", "aria-label": "Open clues" }, [...solver.clues.keys()].reverse().map(quote));
     const draw = (message, evidence = []) => {
       ui.stage.replaceChildren(board({ known: solver.known, target: at, evidence, onpick: (p) => { at = p; draw(); } }));
       const left = SIZE - solver.known.size;
       say(ui.words, message ?? (left === 0 ? { title: "Case closed", body: [h("p", slips ? `Solved with ${plural(slips, "guess", "guesses")} turned back.` : "Solved without a single guess.")] }
-        : { title: at === null ? "Pick a suspect" : `What is ${name(at)}?`, body: [h("p", `${left} left. A verdict only counts if the open clues prove it.`), clueList()] }));
+        : { title: at === null ? "Pick a suspect" : `What is ${name(at)}?`, body: [h("p", `${left} left. A verdict only counts if the clues on the open cards prove it.`)] }));
       verdicts.forEach((b) => { b.disabled = at === null; });
     };
     const answer = (label) => {
@@ -89,10 +94,10 @@ export async function mount(root) {
         open(at);
         const p = at;
         at = null;
-        draw(solver.known.size < SIZE ? { title: [`${name(p)} is `, h("mark", { class: label }, label)], body: [h("p", puzzle.clues[p] ? "Their clue is now open." : "They have no clue to add."), clueList()] } : undefined);
+        draw(solver.known.size < SIZE ? { title: [`${name(p)} is `, h("mark", { class: label }, label)], body: [h("p", puzzle.clues[p] ? "Their clue is now on their card." : "They have no clue to add.")] } : undefined);
       } else {
         slips++;
-        draw({ title: proved ? "The clues say otherwise" : "Not proved yet", body: [h("p", proved ? `Check the clues about ${name(at)} again.` : `The open clues allow both answers for ${name(at)}. Look for someone else first.`), clueList()] });
+        draw({ title: proved ? "The clues say otherwise" : "Not proved yet", body: [h("p", proved ? `Check the clues about ${name(at)} again.` : `The open clues allow both answers for ${name(at)}. Look for someone else first.`)] });
       }
     };
     const verdicts = [button("Innocent", "check-circle", () => answer("innocent"), "innocent"), button("Criminal", "x-circle", () => answer("criminal"), "criminal")];

@@ -11,14 +11,14 @@ export const middle = (words) => words[(words.length - 1) >> 1];
 /** Where the answer is compared with a guess. */
 export const compare = (answer, guess) => (answer === guess ? "found" : answer > guess ? "after" : "before");
 
-/** Halves the list until it lands on the answer: [{ guess, result, before, low, high }]. */
+/** Halves the list until it lands on the answer: [{ guess, result, before, lo, hi, mid, ... }]. */
 export function walkthrough(answer, words) {
   if (!words.includes(answer)) return null;
   const steps = [];
   let lo = 0, hi = words.length - 1;
   for (;;) {
     const mid = (lo + hi) >> 1, guess = words[mid], result = compare(answer, guess);
-    steps.push({ guess, result, before: hi - lo + 1, low: lo / words.length, high: (hi + 1) / words.length, at: mid / words.length });
+    steps.push({ guess, result, before: hi - lo + 1, lo, hi, mid, low: lo / words.length, high: (hi + 1) / words.length, at: mid / words.length });
     if (result === "found") return steps;
     if (result === "after") lo = mid + 1;
     else hi = mid - 1;

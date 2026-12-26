@@ -1,6 +1,6 @@
 # Daily Game Solvers
 
-Watch five daily puzzle games being solved one step at a time, with the reason for every move. Then try them yourself.
+Watch five daily puzzle games being solved one step at a time, with the reason for every move. Then try them yourself. Under each game are its rules and the math behind its solver: the formulation, the equations and the algorithm.
 
 | Tab | What the solver shows | Yours to enter | Playable |
 | --- | --- | --- | --- |
@@ -23,7 +23,7 @@ There is nothing to install or build. Serve the folder and open it:
 ## Layout
 
 - `src/engines/`: the solvers. They don't touch the page, so they run anywhere.
-- `src/ui/`: one file per tab, with the shared step player in `page.js`.
+- `src/ui/`: one file per tab, with the shared step player in `page.js`. `notes.js` holds the rules and the math, and `math.js` draws the equations.
 - `data/`: word lists and clue rules. See `data/SOURCES.md`.
 - `originals/`: the first Python versions of the word solvers.
 

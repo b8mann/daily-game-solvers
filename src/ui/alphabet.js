@@ -2,11 +2,13 @@ import { between, compare, middle, walkthrough } from "../engines/alphabet.js";
 import { seeded } from "../engines/random.js";
 import { button, count, h, plural, today } from "./dom.js";
 import { allWords, commonWords } from "./data.js";
+import { eq, formula } from "./math.js";
+import { alphabetNotes } from "./notes.js";
 import { askFor, page, player, playing, say } from "./page.js";
 
 export async function mount(root) {
   const [all, common] = await Promise.all([allWords(), commonWords()]);
-  const ui = page(root, "Alphaguess solver");
+  const ui = page(root, "Alphaguess solver", alphabetNotes(all.length));
   const pick = (seed) => seeded(seed).choice(common.filter((w) => w.length >= 4 && w.length <= 9));
   let running;
 
@@ -39,6 +41,7 @@ export async function mount(root) {
       const left = steps[k].before;
       return say(ui.words, { note, title: [h("mark", answer), ` comes ${s.result} ${s.guess}`], body: [
         h("p", `${s.guess} is the middle of the ${plural(s.before, "word")} left. That word and everything ${s.result === "after" ? "before" : "after"} it are out.`),
+        formula(eq`m = ⌊ ( ${s.lo} + ${s.hi} ) ÷ 2 ⌋ = ${s.mid}`, s.result === "after" ? eq`a > w_m ⇒ lo = ${s.mid + 1}` : eq`a < w_m ⇒ hi = ${s.mid - 1}`),
         h("p.big", h("b", count(left)), left === 1 ? " word left." : " words left.")] });
     } });
   }
