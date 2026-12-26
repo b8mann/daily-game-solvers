@@ -4,6 +4,7 @@ import test from "node:test";
 import { generate } from "../src/engines/clues/generate.js";
 import { Grid, SIZE } from "../src/engines/clues/grid.js";
 import { compile } from "../src/engines/clues/meaning.js";
+import { readPeople, solveCards } from "../src/engines/clues/own.js";
 import { Parser, UnknownClue } from "../src/engines/clues/parser.js";
 import { Contradiction, Solver, walkthrough } from "../src/engines/clues/solver.js";
 import { seeded } from "../src/engines/random.js";
@@ -54,4 +55,19 @@ test("generated boards solve without guessing, and every proof is right", () => 
       assert.ok(p.because.length > 0);
     }
   }
+});
+
+test("a typed-in board solves card by card", () => {
+  const g = generate(seeded("own"), rules);
+  const { people } = readPeople(g.people.map((p) => `${p.name}, ${p.profession}`).join("\n"));
+  assert.deepEqual(people, g.people);
+  const cards = [{ person: g.start, label: g.labels[g.start], clue: g.clues[g.start] }];
+  while (cards.length < SIZE) {
+    const [next] = solveCards(people, cards, rules).solver.deduce();
+    assert.equal(next[1], g.labels[next[0]]);
+    cards.push({ person: next[0], label: next[1], clue: g.clues[next[0]] });
+  }
+  assert.deepEqual(solveCards(people, [{ person: 0, label: "innocent", clue: "Every second criminal likes jazz" }], rules).unread, [0]);
+  assert.match(readPeople("Ada, baker\nada, pilot").error, /twice/);
+  assert.match(readPeople("Ada").error, /Line 1/);
 });

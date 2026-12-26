@@ -13,11 +13,11 @@ const GAMES = [
   { id: "alphaguess", name: "Alphaguess", icon: "arrows-in-line-horizontal", module: alphabet },
 ];
 const main = document.getElementById("game"), tabs = document.getElementById("tabs");
-tabs.append(...GAMES.map((g) => h("a", { href: `#/${g.id}`, "data-tab": g.id }, icon(g.icon), h("span", g.name))));
+tabs.append(...GAMES.map((g) => h("a", { href: `#${g.id}`, "data-tab": g.id }, icon(g.icon), h("span", g.name))));
 
 let leave = null, shown = null;
 async function route() {
-  const id = location.hash.replace(/^#\//, "");
+  const id = location.hash.slice(1);
   if (location.hash === "#game") return main.focus();
   const game = GAMES.find((g) => g.id === id) ?? GAMES[1];
   if (shown === game) return;

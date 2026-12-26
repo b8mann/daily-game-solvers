@@ -1,0 +1,89 @@
+import { SIZE } from "../engines/clues/grid.js";
+import { Contradiction, readPeople, solveCards } from "../engines/clues/own.js";
+import { button, count, h, plural } from "./dom.js";
+import { playing, say } from "./page.js";
+import { OPPOSITE, suspects } from "./suspects.js";
+
+const KEY = "clues-own";
+const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
+const save = (state) => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private browsing: nothing is kept */ } };
+
+/** Type in the board you are playing. Names first, then each card as it opens. `leave` goes back. */
+export function enterOwn(ui, rules, leave) {
+  let { names = "", cards = [] } = load();
+  const keep = () => save({ names, cards });
+  const quit = () => button("Back to generated boards", "arrow-counter-clockwise", leave);
+
+  function people() {
+    ui.setup.replaceChildren(quit());
+    const error = h("p.error", { role: "status" });
+    const area = h("textarea", { id: "names", rows: 9, spellcheck: "false", placeholder: "Ada, baker\nBen, pilot\nCleo, nurse", value: names, oninput: draw });
+    const next = button("Next: open cards", "play", () => { cards = []; keep(); solve(); }, "go");
+    function draw() {
+      if (area.value !== names) { names = area.value; keep(); }
+      const read = readPeople(names);
+      error.textContent = names.trim() ? read.error ?? "" : "";
+      next.disabled = Boolean(read.error);
+      const shown = [...read.people.slice(0, SIZE)];
+      while (shown.length < SIZE) shown.push({ name: "\u2013", profession: "" });
+      ui.stage.replaceChildren(suspects({ people: shown, known: new Map() }));
+    }
+    say(ui.words, { title: "Who is on the board?", body: [
+      h("label", { for: "names" }, "Type all 20 people, one per line, left to right and top to bottom."), area, error,
+      h("p.note", "What you type stays in this browser. It isn't uploaded.")] });
+    playing(ui.controls, h("div.buttons", next));
+    draw();
+  }
+
+  function solve() {
+    const { people: all } = readPeople(names), name = (p) => all[p].name;
+    const clueOf = (p) => cards.find((c) => c.person === p)?.clue;
+    const quote = (p) => h("blockquote", h("b", name(p)), clueOf(p));
+    ui.setup.replaceChildren(button("Undo last card", "arrow-counter-clockwise", () => { cards.pop(); keep(); solve(); }),
+      button("Change names", "pencil-simple", people), quit());
+    ui.setup.firstChild.disabled = !cards.length;
+    const known = new Map(cards.map((c) => [c.person, c.label]));
+
+    let result;
+    try {
+      result = solveCards(all, cards, rules);
+    } catch (e) {
+      if (!(e instanceof Contradiction)) throw e;
+      ui.stage.replaceChildren(suspects({ people: all, known, evidence: [cards.at(-1).person] }));
+      say(ui.words, { title: "Something doesn't add up", body: [h("p", `No board fits every card. ${name(cards.at(-1).person)}'s card was the last one added, so check its verdict and clue first.`),
+        clueOf(cards.at(-1).person) && quote(cards.at(-1).person)] });
+      return playing(ui.controls, h("div.buttons", button("Undo last card", "arrow-counter-clockwise", () => { cards.pop(); keep(); solve(); }, "go")));
+    }
+    const { solver, unread } = result, moves = [...solver.deduce()], done = known.size === SIZE;
+
+    function open(p, label) {
+      ui.stage.replaceChildren(suspects({ people: all, known, target: p }));
+      const text = h("textarea", { id: "clue", rows: 3, spellcheck: "false", value: clueOf(p) });
+      const add = (l) => { cards = [...cards.filter((c) => c.person !== p), { person: p, label: l, clue: text.value.trim() }]; keep(); solve(); };
+      say(ui.words, { title: `${known.has(p) ? "Edit" : "Open"} ${name(p)}'s card`, body: [
+        h("label", { for: "clue" }, "Type the clue on the card. Leave it empty if the card has no real clue."), text,
+        label && h("p", `The solver proved ${name(p)} ${label === "criminal" ? "is a criminal" : "is innocent"}.`)] });
+      const verdict = (l, title, i) => button(title, i, () => add(l), l);
+      const both = [verdict("innocent", "Innocent", "check-circle"), verdict("criminal", "Criminal", "x-circle")];
+      playing(ui.controls, h("div.verdicts", label ? both.filter((b) => b.classList.contains(label)) : both), h("div.buttons", button("Cancel", null, () => solve())));
+      text.focus();
+    }
+
+    const next = moves[0], because = next ? solver.explain(...next) : [];
+    ui.stage.replaceChildren(suspects({ people: all, known, target: next?.[0], evidence: because, pickKnown: true,
+      onpick: (p) => open(p, known.has(p) ? undefined : solver.deduce().get(p)) }));
+    const warn = unread.map((p) => [h("p.error", `The solver can't read ${name(p)}'s clue, so it is being ignored. Select the card to reword it.`), quote(p)]).flat();
+    if (done) say(ui.words, { title: "Every suspect is settled", body: warn });
+    else if (!cards.length) say(ui.words, { title: "Open the first card", body: [h("p", "Select the card that starts face up in your game, then give its verdict and clue.")] });
+    else if (next) {
+      const [p, label] = next;
+      say(ui.words, { note: `${plural(moves.length, "card")} can be proved now`, title: [`${name(p)} must be `, h("mark", { class: label }, label)], body: [
+        h("p", because.length ? `Suppose ${name(p)} were ${OPPOSITE[label]}. With the cards already open, ${because.length === 1 ? "this clue could not be true" : `these ${because.length} clues could not all be true`}:` : ""),
+        ...because.map(quote), h("p.big", h("b", count(solver.remaining().length)), " of 1,048,576 boards still fit."), ...warn] });
+    } else say(ui.words, { title: "Nothing is proved yet", body: [h("p", "Two or more boards still fit, and they disagree about everyone left. Check that every open card's clue is in."), ...warn] });
+    playing(ui.controls, h("div.buttons", next && button(`Open ${name(next[0])}'s card`, "play", () => open(...next), "go")));
+  }
+
+  if (cards.length && !readPeople(names).error) solve();
+  else people();
+}

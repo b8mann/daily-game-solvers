@@ -1,8 +1,10 @@
 import { Grid, SIZE } from "../engines/clues/grid.js";
 import { Parser } from "../engines/clues/parser.js";
 import { Solver } from "../engines/clues/solver.js";
-import { button, count, h, icon, plural, today } from "./dom.js";
+import { enterOwn } from "./clues-own.js";
+import { button, count, h, plural, today } from "./dom.js";
 import { clueRules } from "./data.js";
+import { OPPOSITE, suspects } from "./suspects.js";
 import { page, player, playing, say } from "./page.js";
 
 function make(seed, rules) {
@@ -22,19 +24,10 @@ export async function mount(root) {
   const ui = page(root, "Clues by Sam solver");
   const name = (p) => puzzle.people[p].name;
   const quote = (p) => h("blockquote", h("b", name(p)), puzzle.clues[p]);
-  const other = { innocent: "a criminal", criminal: "innocent" };
 
-  function board({ known, target, evidence = [], onpick }) {
-    return h("div.suspects", h("div.letters", { "aria-hidden": "true" }, [..."ABCD"].map((l) => h("span", l))),
-      h("div.numbers", { "aria-hidden": "true" }, [1, 2, 3, 4, 5].map((n) => h("span", String(n)))),
-      h("div.cards", { role: "group", "aria-label": "Suspects" }, puzzle.people.map((p, i) => {
-        const l = known.get(i), cls = [l ?? "unknown", i === target ? "target" : "", evidence.includes(i) ? "evidence" : ""].join(" ");
-        const inside = [l && icon(l === "innocent" ? "check-circle" : "x-circle"), h("b", p.name), h("span", p.profession), h("span.hidden", l ?? "not known yet")];
-        return onpick && !l ? h("button.card", { type: "button", class: cls, onclick: () => onpick(i) }, inside) : h("div.card", { class: cls }, inside);
-      })));
-  }
+  const board = (view) => suspects({ people: puzzle.people, ...view });
 
-  const setup = () => ui.setup.replaceChildren(button("New board", "shuffle", async (e) => {
+  const setup = () => ui.setup.replaceChildren(button("Enter your own", "pencil-simple", () => { running?.stop(); enterOwn(ui, rules, () => watch()); }), button("New board", "shuffle", async (e) => {
     const b = e.currentTarget;
     b.disabled = true;
     running?.stop();
@@ -67,7 +60,7 @@ export async function mount(root) {
       }
       ui.stage.replaceChildren(board({ known, target: s.person, evidence: s.because }));
       say(ui.words, { note, title: [`${name(s.person)} must be `, h("mark", { class: s.label }, s.label)], body: [
-        h("p", `Suppose ${name(s.person)} were ${other[s.label]}. With the cards already open, ${s.because.length === 1 ? "this clue could not be true" : `these ${s.because.length} clues could not all be true`}:`),
+        h("p", `Suppose ${name(s.person)} were ${OPPOSITE[s.label]}. With the cards already open, ${s.because.length === 1 ? "this clue could not be true" : `these ${s.because.length} clues could not all be true`}:`),
         s.because.map(quote),
         h("p.big", h("b", count(s.boards)), ` of 1,048,576 ${s.boards === 1 ? "boards still fits" : "boards still fit"}.`),
         known.size === SIZE && h("p.done", "Every suspect is settled.")].flat() });
