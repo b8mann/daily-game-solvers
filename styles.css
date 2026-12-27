@@ -310,3 +310,6 @@ footer p { max-width: 1232px; margin: 0 auto; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (forced-colors: active) { .tile.right, .cell.target, .card.target, .blocks .now { outline: 3px solid Highlight; } }
+.reading { margin: 8px 0 0 20px; font-weight: 600; }
+.card { white-space: normal; }
+.read-as { margin-top: 8px; font-size: 16px; }

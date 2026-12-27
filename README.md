@@ -12,6 +12,14 @@ Watch five daily puzzle games being solved one step at a time, with the reason f
 
 The puzzles are generated in the browser. The Clues tab also has six showcase boards, each picked for a different kind of reasoning. Sudoku, Clues by Sam and Pangram Hunt start with the same puzzle for everyone each day. This project isn't affiliated with the makers of the games it solves.
 
+## Clues the rules can't read
+
+The Clues solver reads clues with fixed sentence rules. When you enter your own board and a clue doesn't fit them, you can ask Claude to read it. Claude rewords the clue into sentences the rules do cover, simple word checks look for names, numbers and places that don't match, and you confirm the reading before it counts. The solver still does all the proving.
+
+This needs your own Claude API key. The key stays in the tab's memory and is sent only to Anthropic. Without a key, the solver works as before.
+
+`eval/clues/` has the labelled test clues, all written for this project, and the scripts that measure the readings. `node eval/clues/score.js heldout` scores the rules alone.
+
 ## Run it
 
 There is nothing to install or build. Serve the folder and open it:
@@ -25,6 +33,7 @@ There is nothing to install or build. Serve the folder and open it:
 - `src/engines/`: the solvers. They don't touch the page, so they run anywhere.
 - `src/ui/`: one file per tab, with the shared step player in `page.js`. `notes.js` holds the rules and the math, and `math.js` draws the equations.
 - `data/`: word lists, clue rules, showcase Clues boards and the Wordle opening guesses. See `data/SOURCES.md`.
+- `eval/clues/`: test clues with known meanings, and scripts to ask a model and score it.
 - `originals/`: the first Python versions of the word solvers.
 
 Fonts and icons are open source. Their licenses are in `licenses/`.

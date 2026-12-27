@@ -6,6 +6,7 @@ import { formula } from "./math.js";
 import { playing, say } from "./page.js";
 import { proofView } from "./proof.js";
 import { suspects } from "./suspects.js";
+import { askClaude } from "./clue-reader.js";
 
 const KEY = "clues-own";
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
@@ -33,7 +34,7 @@ export function enterOwn(ui, rules, leave) {
     }
     say(ui.words, { title: "Who is on the board?", body: [
       h("label", { for: "names" }, "Type all 20 people, one per line, left to right and top to bottom."), area, error,
-      h("p.note", "What you type stays in this browser. It isn't uploaded.")] });
+      h("p.note", "What you type stays in this browser, unless you ask AI to read a clue. Then the board and that clue go to Anthropic.")] });
     playing(ui.controls, h("div.buttons", next));
     draw();
   }
@@ -41,7 +42,8 @@ export function enterOwn(ui, rules, leave) {
   function solve() {
     const { people: all } = readPeople(names), name = (p) => all[p].name;
     const clueOf = (p) => cards.find((c) => c.person === p)?.clue;
-    const quote = (p) => h("blockquote", h("b", name(p)), clueOf(p));
+    const readAs = (p) => cards.find((c) => c.person === p)?.reading;
+    const quote = (p) => h("blockquote", h("b", name(p)), clueOf(p), readAs(p)?.length > 0 && h("p.read-as", h("b", "Read by AI, confirmed by you"), `${readAs(p).join(". ")}.`));
     ui.setup.replaceChildren(button("Undo last card", "arrow-counter-clockwise", () => { cards.pop(); keep(); solve(); }),
       button("Change names", "pencil-simple", people), quit());
     ui.setup.firstChild.disabled = !cards.length;
@@ -57,7 +59,7 @@ export function enterOwn(ui, rules, leave) {
         clueOf(cards.at(-1).person) && quote(cards.at(-1).person)] });
       return playing(ui.controls, h("div.buttons", button("Undo last card", "arrow-counter-clockwise", () => { cards.pop(); keep(); solve(); }, "go")));
     }
-    const { solver, unread, meanings } = result, moves = [...solver.deduce()], done = known.size === SIZE;
+    const { solver, unread, skipped, meanings } = result, moves = [...solver.deduce()], done = known.size === SIZE;
 
     function open(p, label) {
       ui.stage.replaceChildren(suspects({ people: all, clues: said, known, target: p }));
@@ -75,7 +77,10 @@ export function enterOwn(ui, rules, leave) {
     const next = moves[0], because = next ? solver.explain(...next) : [];
     ui.stage.replaceChildren(suspects({ people: all, clues: said, known, target: next?.[0], evidence: because, pickKnown: true,
       onpick: (p) => open(p, known.has(p) ? undefined : solver.deduce().get(p)) }));
-    const warn = unread.map((p) => [h("p.error", `The solver can't read ${name(p)}'s clue, so it is being ignored. Select the card to reword it.`), quote(p)]).flat();
+    const byAi = (p) => button("Ask AI to read it", "lightbulb", () => askClaude(ui, { grid: solver.grid, rules, person: p, clue: clueOf(p), back: solve,
+      use: (reading) => { cards = cards.map((c) => (c.person === p ? { ...c, reading } : c)); keep(); solve(); } }));
+    const warn = [...unread.map((p) => [h("p.error", `The solver can't read ${name(p)}'s clue, so it is being ignored. Select the card to reword it, or ask AI.`), quote(p), byAi(p)]),
+      ...skipped.map((p) => [h("p.note", `Part or all of what ${name(p)} said looks like chatter, so the solver skipped it.`), quote(p), byAi(p)])].flat();
     if (done) say(ui.words, { title: "Every suspect is settled", body: warn });
     else if (!cards.length) say(ui.words, { title: "Open the first card", body: [h("p", "Select the card that starts face up in your game, then give its verdict and clue.")] });
     else if (next) {

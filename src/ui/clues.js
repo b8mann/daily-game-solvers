@@ -3,12 +3,13 @@ import { Parser } from "../engines/clues/parser.js";
 import { Solver } from "../engines/clues/solver.js";
 import { enterOwn } from "./clues-own.js";
 import { button, count, h, plural, today } from "./dom.js";
-import { clueBoards, clueRules } from "./data.js";
+import { aiReadings, clueBoards, clueRules } from "./data.js";
 import { suspects } from "./suspects.js";
 import { clueMath, proofMath } from "./clue-math.js";
 import { formula } from "./math.js";
 import { cluesNotes } from "./notes.js";
 import { proofView } from "./proof.js";
+import { aiExamples } from "./clue-reader.js";
 import { page, player, playing, say } from "./page.js";
 
 /** `from` is { seed } for a generated board or { ready } for a finished one. */
@@ -58,7 +59,13 @@ export async function mount(root) {
     ui.setup.replaceChildren(h("div.pick", h("label", { for: "board" }, "Board"), h("select", { id: "board", onchange: (e) => change(e.currentTarget.value) },
       BOARDS.map((b) => h("option", { value: b.id, selected: b === chosen }, b.name)))),
     fresh,
-    button("Enter your own", "pencil-simple", () => { asked++; running?.stop(); enterOwn(ui, rules, () => watch()); }), error);
+    button("Enter your own", "pencil-simple", () => { asked++; running?.stop(); enterOwn(ui, rules, () => watch()); }),
+    button("Clues read by AI", "lightbulb", () => {
+      const mine = ++asked;
+      running?.stop();
+      aiReadings().then((all) => { if (mine === asked && root.isConnected) aiExamples(ui, rules, all, () => watch(), () => enterOwn(ui, rules, () => watch())); },
+        () => { error.textContent = "The examples didn't load. Try again."; });
+    }), error);
   };
 
   function watch() {

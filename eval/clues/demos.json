@@ -1,0 +1,10 @@
+[
+  { "id": "circle", "board": "A", "person": "Kofi", "cards": [{ "person": "Kofi", "label": "innocent" }],
+    "clue": "Walk a full circle around me and you won't meet one crook" },
+  { "id": "opposites", "board": "A", "person": "Omar", "cards": [{ "person": "Omar", "label": "innocent" }, { "person": "Seth", "label": "criminal" }],
+    "clue": "Seth and Tara took opposite paths: one of them went bad, the other stayed honest" },
+  { "id": "bad-apple", "board": "B", "person": "Lola", "cards": [{ "person": "Lola", "label": "innocent" }, { "person": "Dora", "label": "criminal" }],
+    "clue": "The whole right-hand column has a single bad apple" },
+  { "id": "vague", "board": "B", "person": "Emil", "cards": [{ "person": "Emil", "label": "innocent" }],
+    "clue": "Ivo has been hanging around with the wrong crowd" }
+]

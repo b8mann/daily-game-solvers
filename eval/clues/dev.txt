@@ -1,0 +1,59 @@
+# close
+A Hugo | There are exactly two crooks in row 1 | There are 2 criminals in row 1
+A Hugo | Row 2 contains exactly 3 innocents | Row 2 has 3 innocents
+A Hugo | Column B holds at least 2 criminals | Column B has at least 2 criminals
+A Hugo | Ada has two guilty neighbors | Ada has 2 criminal neighbors
+# single
+A Hugo | You can trust Nora | Nora is innocent
+A Hugo | Milo did it | Milo is a criminal
+A Hugo | Cleo and Dev are both guilty | Cleo is a criminal. Dev is a criminal.
+A Hugo | The coder in row 4 is clean | Omar is innocent
+# neighbors
+A Iris | Nobody around me broke the law | Iris has 0 criminal neighbors
+A Finn | I'm surrounded by criminals: every single neighbor of mine is one | All people neighboring Finn are criminals
+A Hugo | Just one of the people next to Rosa is honest | Rosa has 1 innocent neighbor
+A Hugo | Of Juan's neighbors, fewer than three are crooks | Juan has fewer than 3 criminal neighbors
+A Kofi | Gita and I share precisely two innocent neighbors | Gita and Kofi have 2 innocent neighbors in common
+A Hugo | Tara touches as many crooks as Ada does | Tara and Ada have an equal number of criminal neighbors
+A Hugo | Nobody has as many guilty neighbors as Omar | Omar has the most criminal neighbors
+# lines
+A Hugo | Everyone in row 3 is innocent | All people in row 3 are innocent
+A Hugo | The bottom row has no innocents at all | Row 5 has 0 innocents
+A Hugo | More than half of column A is guilty | Column A has at least 3 criminals
+A Hugo | You'll find an odd count of crooks along the outer edge | There are an odd number of criminals on the edges
+A Hugo | Three of the four corners are taken by criminals | There are 3 criminals in the corners
+A Hugo | Two criminals sit somewhere above Quin in the same column | There are 2 criminals above Quin
+A Hugo | Of the people strictly between Ada and Milo, one is innocent | There is 1 innocent between Ada and Milo
+# compare
+A Hugo | Row 4 is worse than row 2: it has more criminals | There are more criminals in row 4 than row 2
+A Hugo | Rows 1 and 5 have the same number of innocents | There are an equal number of innocents in rows 1 and 5
+A Hugo | Criminals outnumber innocents in column D | There are more criminals than innocents in column D
+A Hugo | No other column has as many innocents as column C | Column C has more innocents than any other column
+A Hugo | There are fewer criminals in column A than in column B | There are more criminals in column B than column A
+# professions
+A Hugo | Half of the bakers are crooks | 2 of the 4 bakers are criminals
+A Hugo | Not one nurse is guilty | There are 0 criminal nurses
+A Hugo | There are more bent judges than bent pilots | There are more criminal judges than criminal pilots
+A Hugo | Exactly one coder has a criminal immediately to their left | 1 coder has a criminal directly to the left of them
+# units
+A Hugo | There isn't a row without a criminal | Each row has at least 1 criminal
+A Hugo | Exactly two columns contain three criminals each | 2 columns have 3 criminals
+A Hugo | Row 2 has exactly one innocent, and no other row does | Row 2 is the only row with 1 innocent
+# connected
+A Hugo | The criminals in row 3 form one unbroken chain | All criminals in row 3 are connected
+A Hugo | There are two innocents in column A and they're side by side | Both innocents in column A are connected
+# subset
+A Hugo | Elif is guilty, and row 2 has three criminals in total | Row 2 has 3 criminals. Elif is a criminal.
+A Hugo | Of Gita's three criminal neighbors, exactly one is in row 1 | Gita has 3 criminal neighbors. There is 1 criminal in row 1 neighboring Gita.
+A Hugo | Both of the crooks in row 4 live next to Juan | There are 2 criminals in row 4. There are 2 criminals in row 4 neighboring Juan.
+# logic
+A Hugo | Either Ada or Ben is a criminal, but not both | If Ada is a criminal then Ben is innocent. If Ada is innocent then Ben is a criminal.
+A Hugo | Should Seth turn out guilty, Tara is innocent | If Seth is a criminal then Tara is innocent
+# unsure
+A Hugo | Quite a few of Ada's neighbors are crooked | ?
+A Hugo | The criminals make a nice square | ?
+A Hugo | Ben has more criminal neighbors than last week | ?
+A Hugo | Someone near Lena might be guilty | ?
+# joke
+A Hugo | I only came here for the free coffee | -
+A Hugo | Being a judge is hard work, you know | -

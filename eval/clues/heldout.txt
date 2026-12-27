@@ -1,0 +1,207 @@
+# close
+B Kai | There are 2 crooks in row 3 | There are 2 criminals in row 3
+B Kai | There's exactly one innocent in column C | There is 1 innocent in column C
+B Kai | Column D has exactly two criminals in it | Column D has 2 criminals
+B Kai | Row 5 has at least two innocents | Row 5 has at least 2 innocents
+B Kai | Noah has exactly 3 innocent neighbours | Noah has 3 innocent neighbors
+B Kai | Fay has at most two criminal neighbors | Fay has at most 2 criminal neighbors
+A Pia | I have exactly one criminal neighbor | Pia has 1 criminal neighbor
+A Pia | There are more innocents in row 2 than in row 3 | There are more innocents in row 2 than row 3
+B Kai | There are exactly 4 criminals on the edge | There are 4 criminals on the edges
+A Pia | All criminals in column B are connected | All criminals in column B are connected
+B Kai | Each column has at least two innocents | Each column has at least 2 innocents
+A Pia | Finn is one of Ada's 2 criminal neighbors | Finn is one of Ada's 2 criminal neighbors
+A Pia | Only one of the 4 judges is guilty | There is 1 criminal judge
+B Kai | Exactly 1 painter has a criminal directly below them | 1 painter has a criminal directly below them
+A Pia | There is an even number of criminals in row 4 | There are an even number of criminals in row 4
+B Kai | Row 1 is the only row that has exactly 3 innocents | Row 1 is the only row with 3 innocents
+B Kai | Gus and Ivo have one criminal neighbor in common | Gus and Ivo have 1 criminal neighbor in common
+A Pia | There are 3 criminals neighboring Kofi | There are 3 criminals neighboring Kofi
+B Kai | Mei is guilty | Mei is a criminal
+B Kai | There are no innocents above Theo | There are 0 innocents above Theo
+A Pia | Column C has the most criminals | Column C has the most criminals
+A Pia | There are as many innocent coders as innocent nurses | There are as many innocent coders as innocent nurses
+# single
+B Kai | Lola is not a criminal | Lola is innocent
+B Kai | Don't believe Otto's act, that one is as guilty as they come | Otto is a criminal
+A Pia | Seth has nothing to hide | Seth is innocent
+A Pia | It was Juan. Lock them up | Juan is a criminal
+B Kai | Neither Amir nor Vera is a criminal | Amir is innocent. Vera is innocent.
+B Kai | Rafa and I are both in the clear | Rafa is innocent. Kai is innocent.
+A Pia | Whoever sits directly below Finn is guilty | Juan is a criminal
+A Pia | The person in the top left corner is innocent | Ada is innocent
+B Kai | The guard in the bottom row is a crook | Rafa is a criminal
+B Kai | The clerk right next to me is innocent | ?
+A Pia | My neighbor to the left is a criminal | Omar is a criminal
+A Pia | Hugo is innocent, but Lena isn't | Hugo is innocent. Lena is a criminal.
+B Kai | Suki, Theo and Vera are all guilty | Suki is a criminal. Theo is a criminal. Vera is a criminal.
+A Pia | Only one person in row 1 is guilty, and it's Dev | Dev is a criminal. Row 1 has 1 criminal.
+# neighbors
+B Kai | All but one of my neighbors are innocent | Kai has 1 criminal neighbor
+B Kai | Not a single crook lives beside Dora | Dora has 0 criminal neighbors
+B Jade | Six of the people around me are criminals | Jade has 6 criminal neighbors
+A Pia | Everybody next to Tara is guilty | All people neighboring Tara are criminals
+A Pia | Milo is next to exactly four innocents | Milo has 4 innocent neighbors
+A Pia | Nora borders no fewer than five criminals | Nora has at least 5 criminal neighbors
+A Pia | Cleo has no more than one crooked neighbor | Cleo has at most 1 criminal neighbor
+B Kai | The number of criminals touching Emil is odd | Emil has an odd number of criminal neighbors
+B Kai | Counting diagonals too, three people beside Suki are honest | Suki has 3 innocent neighbors
+B Kai | Among Hana's neighbors, criminals outnumber innocents | There are more criminals than innocents neighboring Hana
+B Kai | Exactly as many of Gus's neighbors are guilty as are innocent | There are as many criminals neighboring Gus as innocents neighboring Gus
+A Gita | Ben has more guilty neighbors than I do | Ben has more criminal neighbors than Gita
+A Pia | Iris has fewer innocent neighbors than Lena | Lena has more innocent neighbors than Iris
+A Pia | Rosa and I are next to equally many criminals | Rosa and Pia have an equal number of criminal neighbors
+B Kai | Nobody is next to both Cai and Lola and guilty | Cai and Lola have 0 criminal neighbors in common
+B Noah | Two innocents are neighbors of both Kai and me | Kai and Noah have 2 innocent neighbors in common
+B Kai | No one on the board has more innocent neighbors than Fay, not even a tie | Fay has the most innocent neighbors
+B Kai | Half of Vera's neighbors... no wait, exactly two of them are criminals | Vera has 2 criminal neighbors
+A Pia | If you knock on every door around Quin, precisely one crook answers | Quin has 1 criminal neighbor
+A Pia | Juan's neighbors include more than five innocents | Juan has more than 5 innocent neighbors
+B Ivo | At least three of us next to Emil are criminals, me possibly included | Emil has at least 3 criminal neighbors
+A Dev | All my neighbors are up to no good | All people neighboring Dev are criminals
+A Pia | Kofi's neighborhood has just two criminals | Kofi has 2 criminal neighbors
+B Kai | None of the people beside Otto are innocent | Otto has 0 innocent neighbors
+A Pia | Seth has twice as many criminal neighbors as innocent ones, and doesn't have fewer than four criminal neighbors | ?
+B Kai | Priya is among the three innocents next to Lola | Priya is one of Lola's 3 innocent neighbors
+B Kai | Bea is the only criminal next to Amir | Bea is a criminal. Amir has 1 criminal neighbor.
+A Pia | Exactly three people in row 5 have two criminal neighbors | 3 people in row 5 have 2 criminal neighbors
+A Pia | Two of the people on the edge have no criminal neighbors | 2 people on the edges have 0 criminal neighbors
+B Kai | In column A, only one person has exactly 3 innocent neighbors | 1 person in column A has 3 innocent neighbors
+# lines
+A Pia | The top row is all crooks | Row 1 has 4 criminals
+A Pia | Nobody in the second row is guilty | Row 2 has 0 criminals
+B Kai | The middle row is evenly split between good and bad | Row 3 has 2 criminals
+B Kai | Everyone in the rightmost column is honest | All people in column D are innocent
+B Kai | Column A has a lone criminal | Column A has 1 criminal
+A Pia | The leftmost column contains more than three innocents | Column A has more than 3 innocents
+A Pia | Apart from one person, row 3 is entirely guilty | Row 3 has 3 criminals
+B Kai | There's not one honest person in column B | Column B has 0 innocents
+B Kai | The last row has an even number of crooks | Row 5 has an even number of criminals
+A Pia | No more than two people in row 4 are innocent | Row 4 has at most 2 innocents
+A Pia | You could count the crooks in column D on one finger | Column D has 1 criminal
+A Pia | Cleo's column holds four guilty people | Column C has 4 criminals
+B Hana | My row has three innocents | Row 2 has 3 innocents
+B Hana | Counting me, two people in my column are criminals | Column D has 2 criminals
+B Kai | Every corner is occupied by an innocent | All people in the corners are innocent
+B Kai | Just one corner has a criminal in it | There is 1 criminal in the corners
+A Pia | Nine of the people around the border are innocent | There are 9 innocents on the edges
+A Pia | On the whole board there are eleven criminals | There are 11 criminals in total
+B Kai | Fewer than eight people in the entire grid are guilty | There are fewer than 8 criminals in total
+B Kai | Innocents and criminals are equally common across the grid | There are 10 criminals in total
+A Pia | Every person above Rosa is a crook | All people above Rosa are criminals
+A Pia | Nobody to the right of Elif is guilty | There are 0 criminals to the right of Elif
+A Pia | Below Dev there are exactly three innocents | There are 3 innocents below Dev
+B Kai | Two of the people left of Lola are criminals | There are 2 criminals to the left of Lola
+B Kai | Beneath Gus, an odd number of people are guilty | There are an odd number of criminals below Gus
+B Kai | Both people sitting between Bea and Noah are crooks | Both people between Bea and Noah are criminals
+B Kai | Nobody between Amir and Dora is a criminal | There are 0 criminals between Amir and Dora
+A Pia | Between Cleo and Seth there is just one criminal | There is 1 criminal between Cleo and Seth
+B Theo | Exactly one person above me is innocent | There is 1 innocent above Theo
+A Pia | Looking up from Tara, you see at least three criminals | There are at least 3 criminals above Tara
+# compare
+A Pia | Row 5 beats row 1 for number of innocents | There are more innocents in row 5 than row 1
+A Pia | Column B has fewer criminals than column D | There are more criminals in column D than column B
+B Kai | You'll meet more crooks in the first column than in the last one | There are more criminals in column A than column D
+B Kai | Rows 2 and 4 are tied for criminals | There are an equal number of criminals in rows 2 and 4
+B Kai | Columns A and C hold equally many honest people | There are an equal number of innocents in columns A and C
+B Kai | Most of the people in row 1 are guilty | There are more criminals than innocents in row 1
+A Pia | In column A the honest are in the majority | There are more innocents than criminals in column A
+A Pia | Row 3 has strictly more criminals than every other row | Row 3 has more criminals than any other row
+B Kai | If you're looking for innocents, row 4 has the most of them, no ties | Row 4 has the most innocents
+B Kai | Column D is the most crooked column of all, and nothing ties with it | Column D has the most criminals
+A Pia | The corners hold more innocents than criminals | There are more innocents than criminals in the corners
+A Pia | There are more crooks around the edge than honest folk around the edge | There are more criminals than innocents on the edges
+B Kai | Row 2 doesn't have as many innocents as row 5 | There are more innocents in row 5 than row 2
+B Kai | The top row and the bottom row have the same number of criminals | There are an equal number of criminals in rows 1 and 5
+A Pia | There are more criminals above Quin than below Dev | There are more criminals above Quin than criminals below Dev
+B Kai | The innocents in row 3 number the same as the innocents next to Noah | There are as many innocents in row 3 as innocents neighboring Noah
+# professions
+A Pia | Every last judge is a crook | The 4 judges are criminals
+A Pia | Pilots are an honest bunch, all four of them | The 4 pilots are innocent
+B Kai | Three singers are guilty | There are 3 criminal singers
+B Kai | One guard has gone bad, the rest are innocent | There is 1 criminal guard
+B Fay | Two of us guards are criminals | 2 of us 4 guards are criminals
+A Tara | Not all of us coders are honest: exactly one isn't | There is 1 criminal coder
+B Kai | At most one of the farmers is innocent | There is at most 1 innocent farmer
+B Kai | Half the clerks are innocent | There are 2 innocent clerks
+B Kai | There are fewer guilty painters than guilty singers | There are more criminal singers than criminal painters
+A Pia | Crooked nurses and crooked judges come in equal numbers | There are as many criminal nurses as criminal judges
+A Pia | No profession has more criminals than the bakers, and none matches them either | Baker has more criminals than any other profession
+B Kai | Every profession includes at least one innocent | Each profession has at least 1 innocent
+B Kai | The guards are the only profession with exactly three criminals | Guard is the only profession with 3 criminals
+A Pia | Two of the coders have an innocent right above them | 2 coders have an innocent directly above them
+A Pia | No nurse has a criminal immediately to the right | 0 nurses have a criminal directly to the right of them
+B Kai | Precisely three farmers have a crook sitting directly underneath them | 3 farmers have a criminal directly below them
+A Pia | Two criminals have an innocent directly on their left | 2 criminals have an innocent directly to the left of them
+B Kai | Exactly one criminal guard is next to Emil | There is 1 criminal guard neighboring Emil
+A Pia | There are two criminal bakers, and both are in row 1 | Both criminal bakers are in row 1
+B Kai | The number of bent clerks is even | There are an even number of criminal clerks
+# units
+A Pia | No column is free of criminals | Each column has at least 1 criminal
+A Pia | Every row has precisely two innocents | Each row has 2 innocents
+B Kai | Only one row is without any criminals | 1 row has 0 criminals
+B Kai | Three of the rows have two or more criminals | 3 rows have at least 2 criminals
+B Kai | Exactly two rows are completely innocent | 2 rows have 0 criminals
+A Pia | Column B is unique in having exactly four criminals | Column B is the only column with 4 criminals
+A Pia | Not a single column has exactly two innocents | 0 columns have 2 innocents
+A Pia | Every row has an odd number of criminals | Each row has an odd number of criminals
+B Kai | Row 4 has no innocents, which can't be said of any other row | Row 4 is the only row with 0 innocents
+B Kai | At least two columns contain exactly three innocents | At least 2 columns have 3 innocents
+# connected
+A Pia | You can walk between all innocents in row 2 without passing a criminal | ?
+A Pia | The crooks in column D are all in one continuous group | All criminals in column D are connected
+B Kai | Row 5's innocents are connected to one another with no gaps | All innocents in row 5 are connected
+B Kai | All the guilty people in the grid form a single orthogonally connected group | All criminals in total are connected
+B Kai | The criminals around Jade are all linked up, side to side or top to bottom | All criminals neighboring Jade are connected
+A Pia | Row 1 has exactly two criminals, standing right beside each other | Both criminals in row 1 are connected
+A Pia | Column C has exactly two innocents and they're directly adjacent | Both innocents in column C are connected
+# subset
+B Kai | Two criminals live in row 4, and exactly one of them is on the edge | 1 of the 2 criminals in row 4 is on the edges
+B Kai | Row 3 has three innocents, two of whom are next to Fay | 2 of the 3 innocents in row 3 neighbor Fay
+A Pia | Ben is one of exactly three crooks in row 1 | Ben is one of the 3 criminals in row 1
+A Pia | Nora is the only innocent in row 4 | Nora is innocent. Row 4 has 1 innocent.
+A Pia | Every criminal in column A is also next to Finn, and there's at least one | All criminals in column A are neighboring Finn
+B Kai | Of the four criminals next to Noah, two are in column A | Noah has 4 criminal neighbors. There are 2 criminals in column A neighboring Noah.
+B Kai | Exactly one person in row 2 who is next to Cai is guilty | There is 1 criminal in row 2 neighboring Cai
+B Kai | Two criminals in column B are neighbors of Ivo | There are 2 criminals in column B neighboring Ivo
+A Pia | Gita is one of five innocents next to Kofi | Gita is one of Kofi's 5 innocent neighbors
+A Pia | Just one of the innocents beside Omar is in the bottom row | There is 1 innocent in row 5 neighboring Omar
+B Kai | None of the criminals in row 1 touch Fay | There are 0 criminals in row 1 neighboring Fay
+# logic
+A Pia | If Ada is guilty, so is Ben | If Ada is a criminal then Ben is a criminal
+A Pia | Kofi is innocent provided that Omar is guilty | If Omar is a criminal then Kofi is innocent
+A Pia | Exactly one of Hugo and Lena is a criminal | If Hugo is a criminal then Lena is innocent. If Hugo is innocent then Lena is a criminal.
+A Pia | At least one of Quin and Rosa is guilty | If Quin is innocent then Rosa is a criminal
+B Kai | Mei and Noah are on the same side of the law | If Mei is a criminal then Noah is a criminal. If Mei is innocent then Noah is innocent.
+B Kai | Bea and Cai can't both be criminals | If Bea is a criminal then Cai is innocent
+B Kai | If row 1 has two criminals, then row 2 has none | If row 1 has 2 criminals then row 2 has 0 criminals
+B Kai | Dora is guilty unless Hana is | If Hana is innocent then Dora is a criminal
+B Kai | Whenever Suki is innocent, Rafa is too | If Suki is innocent then Rafa is innocent
+B Kai | Row 3 has two crooks, and column B has exactly one | Row 3 has 2 criminals. Column B has 1 criminal.
+A Pia | Seth is a criminal with exactly two criminal neighbors | Seth is a criminal. Seth has 2 criminal neighbors.
+# unsure
+A Pia | Lots of the people in row 2 are shady | ?
+A Pia | The pilots and the judges never get along | ?
+A Pia | What Ben said about column C is also true for column D | ?
+B Kai | Criminals tend to sit near the edge | ?
+B Kai | About half of the board is guilty | ?
+B Kai | Perhaps Theo is guilty, perhaps not | ?
+B Kai | The criminals are arranged in the shape of a T | ?
+B Kai | Zelda is a criminal | ?
+A Pia | The oldest criminal is in row 3 | ?
+A Pia | Row 7 has two criminals | ?
+A Pia | There are criminals in row 1 or thereabouts | ?
+A Pia | The tall nurse is innocent | ?
+B Kai | At least a handful of people next to Otto are crooks | ?
+B Kai | Hana has more criminal neighbors than she had before | ?
+# joke
+A Pia | My bread won a prize in the spring | -
+A Pia | Do you ever wonder who waters the plants here? | -
+B Kai | Harvest season is murder on my back | -
+B Kai | I told Fay not to bring the dog | -
+B Kai | Nice hat, detective | -
+A Pia | Is it lunchtime yet? I could eat a horse | -
+A Pia | Juan still owes me ten dollars | -
+B Kai | Being innocent is so boring | -
+B Kai | People always blame the farmers for the weather | -
+A Pia | I once read a book about a famous criminal | -

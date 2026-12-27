@@ -1,6 +1,7 @@
 /** A board someone types in while playing elsewhere: cards are added as they open. */
 import { Grid, SIZE } from "./grid.js";
 import { Parser, UnknownClue } from "./parser.js";
+import { meaningOf } from "./reader.js";
 import { Contradiction, Solver } from "./solver.js";
 
 /** Reads "Name, profession" lines. Returns { people } or { error }. */
@@ -17,14 +18,23 @@ export function readPeople(text) {
   return { people };
 }
 
-/** cards: [{ person, label, clue }]. Returns { solver, unread, meanings } or throws Contradiction. */
+/**
+ * cards: [{ person, label, clue, reading }]. `reading` is a list of plain sentences the player confirmed for a
+ * clue the rules can't read. Returns { solver, unread, skipped, meanings } or throws Contradiction. `skipped`
+ * has the people whose card says something the rules took for chatter.
+ */
 export function solveCards(people, cards, rules) {
-  const grid = new Grid(people), parser = new Parser(grid, rules), solver = new Solver(grid), unread = [], meanings = new Map();
-  for (const { person, label, clue } of cards) {
+  const grid = new Grid(people), parser = new Parser(grid, rules), solver = new Solver(grid), unread = [], skipped = [], meanings = new Map();
+  for (const { person, label, clue, reading } of cards) {
     solver.tellLabel(person, label);
     if (!clue) continue;
     try {
-      const { meaning } = parser.parse(clue, person);
+      let meaning = reading?.length ? meaningOf(reading, parser) : null;
+      if (!meaning) {
+        const read = parser.parse(clue, person);
+        meaning = read.meaning;
+        if (read.skipped.length && !reading) skipped.push(person);
+      }
       if (meaning[0] !== "nothing") {
         solver.tellClue(person, meaning);
         meanings.set(person, meaning);
@@ -35,6 +45,6 @@ export function solveCards(people, cards, rules) {
     }
   }
   solver.check();
-  return { solver, unread, meanings };
+  return { solver, unread, skipped, meanings };
 }
 export { Contradiction };

@@ -16,3 +16,4 @@ export const commonWords = () => load("common.txt", lines);
 export const wordleOpening = () => load("five-opening.json", (r) => r.json());
 export const clueBoards = () => load("clue-boards.json", (r) => r.json());
 export const clueRules = () => load("clue-rules.json", (r) => r.json());
+export const aiReadings = () => load("ai-readings.json", (r) => r.json());
