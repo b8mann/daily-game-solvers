@@ -51,6 +51,13 @@ test("rules that only fit one board are refused", () => {
   assert.match(rule("{person} {label}", ["is", "$person", "$label"]).why, /few/);
 });
 
+test("a slot used twice has to be the same person", () => {
+  const { rule: made } = rule("{person} thinks everyone near {person} is guilty", ["count", ["of", ["neighbors", "$person"], "innocent"], ["=", 0]]);
+  const read = (clue) => readByRules([made], clue, at("Hugo"), grid, rulebook);
+  assert.ok(read("Ada thinks everyone near Ada is guilty"));
+  assert.equal(read("Ada thinks everyone near Ben is guilty"), null);
+});
+
 test("logic outside the language, or against the clue's words, is refused", () => {
   for (const m of [["count", none("Iris")[1], ["=", 21]], ["is", "Zed", "criminal"], ["is", "Ada", "guilty"], ["guess"], ["count", ["of", ["row", 6], "criminal"], ["=", 1]]]) assert.throws(() => toMeaning(grid, m), JSON.stringify(m));
   const read = (m) => checkLogic({ ...quiet, meaning: typeof m === "string" ? m : JSON.stringify(m) }, "Nobody around me broke the law", at("Iris"), grid, rulebook).kind;

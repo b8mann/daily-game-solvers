@@ -45,7 +45,8 @@ export class Parser {
   }
 
   pattern(p) {
-    return new RegExp(`^(?:${p.replace(/\{([a-z]+)(\d?)\}/g, (_, s, n) => `(?<${s}${n}>${this.slot[s]})`)})$`);
+    const seen = new Set();   // a slot used twice has to match the same text both times
+    return new RegExp(`^(?:${p.replace(/\{([a-z]+)(\d?)\}/g, (_, s, n) => (seen.has(s + n) ? `\\k<${s}${n}>` : (seen.add(s + n), `(?<${s}${n}>${this.slot[s]})`)))})$`);
   }
 
   place(text) {

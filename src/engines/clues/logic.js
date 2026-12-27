@@ -158,7 +158,7 @@ export function toRule({ pattern, means }, grid, parser) {
   if (typeof pattern !== "string" || pattern.length > 200) return { why: "no pattern" };
   const slots = new Set(), bare = parser.normalize(pattern, null);
   for (const [, name, n] of bare.matchAll(/\{([a-z]+)([2-9]?)\}/g)) {
-    if (!SLOTS[name] || slots.has(name + n)) return { why: `slot {${name}${n}}` };
+    if (!SLOTS[name]) return { why: `slot {${name}${n}}` };
     slots.add(name + n);
   }
   const words = bare.replace(/\{[a-z]+[2-9]?\}/g, " _ ");
@@ -173,7 +173,7 @@ export function toRule({ pattern, means }, grid, parser) {
   // Fixed people, numbers and lines in the meaning have to come from fixed words in the pattern.
   const flat = JSON.stringify(made.meaning), known = evidence(words), fixed = lines(words, grid, null);
   if (/"(?:is|one|neighbors|above|below|left|right|between)",\d/.test(flat)) return { why: "a person is fixed" };
-  for (const [, op, n] of flat.matchAll(/"(>=|<=|=)",(\d+)/g)) if (!known.fits(Number(n)) && !(op === ">=" && n === "1" && /\b(?:all|every|everyone|each)\b/.test(words))) return { why: `the number ${n} is fixed` };
+  for (const [, op, n] of flat.matchAll(/"(>=|<=|=)",(\d+)/g)) if (!known.fits(Number(n)) && !(op === ">=" && n === "1" && /\b(?:all|every|everyone|each)\b/.test(words)) && !(n === "0" && /\bboth\b/.test(words))) return { why: `the number ${n} is fixed` };
   for (const [, n] of flat.matchAll(/"row",(\d)/g)) if (!fixed.rows.has(Number(n) + 1)) return { why: "a row is fixed" };
   for (const [, n] of flat.matchAll(/"col",(\d)/g)) if (!fixed.cols.has("abcd"[n])) return { why: "a column is fixed" };
   if (/"prof","(?!\$)/.test(flat)) return { why: "a profession is fixed" };
@@ -289,6 +289,7 @@ Give one rule for each sentence of the clue that carries meaning, so a program c
 - "means" is a CLAIM where the slots appear as "$person" and so on.
 - Slots: {person}, {label} (criminal or innocent), {number}, {howmany} (such as "2", "at least 2", "no", "an odd number of"), {row} (the number), {column} (the letter), {profession} (singular; write {profession}s for more), {direction}, and {place}, which stands for a whole phrase such as "in row 1", "on the edges", "above Ada" or "neighboring Ada". Repeat one with a number: {person2}, {row2}.
 - {howmany} stands for a whole HOWMANY: ["count", ["of", "$place", "criminal"], "$howmany"]. {number} is only the number: ["=", "$number"]. {place} stands for a whole PLACE. "$person.row" and "$person.column" are that person's row and column: ["row", "$person.row"].
+- {label} only matches the words "criminal" and "innocent", and {howmany} only matches "2", "two", "no", "at least 2", "at most 2", "more than 2", "fewer than 2", "2 or more", "2 or fewer", "an odd number of" and "an even number of". When the clue uses other words, such as "guilty" or "an odd count of", keep them in the pattern and write the value itself in the meaning.
 - Replace every name, profession, row, column and changeable number. A slot in the pattern must be used in the meaning.
 - The rule must be true for any board. If the meaning depends on this board, such as who sits beside someone or how many bakers there are, give no rule for it.
 
