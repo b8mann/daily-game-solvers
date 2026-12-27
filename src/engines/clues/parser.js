@@ -112,6 +112,7 @@ export class Parser {
     if (!part) return v;
     if (part === "row") return Math.floor(v / COLS);
     if (part === "col") return v % COLS;
+    if (part === "index") return this.grid.professions.indexOf(v);
     if (part === "size") return bits(this.grid.members(v));
     if (key.startsWith("group")) return part === "set" ? v[1] : v[2];
     const [kind, which] = v;

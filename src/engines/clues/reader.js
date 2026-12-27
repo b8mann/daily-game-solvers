@@ -83,8 +83,23 @@ const TOWARD = {
   left: "left|west", right: "right|east", between: "between",
 };
 
+const ALL = "all|every|everyone|everybody|each|entirely|completely|half|evenly|equally|equal|most|rest|except|apart|but|both|either|same|whole|twice|dozen|pair|couple|last";
+const NONE = "no|not|none|nobody|nothing|neither|never|without|free|nor|cannot|\\w+n't";
+function numbers(t) {
+  const u = t.replace(/\brows? \d(?: (?:and|than) (?:row )?\d)?/g, " ").replace(/\b\d(?:st|nd|rd|th)\b/g, " ");
+  return [...u.matchAll(/\d+|[a-z]+/g)].map(([w]) => (/^\d/.test(w) ? Number(w) : NUMBERS.indexOf(w))).filter((n) => n >= 0);
+}
+/** The numbers a text gives. `fits(n)` allows for "more than 2" being "at least 3". */
+export function evidence(text) {
+  const known = new Set(numbers(text));
+  if (has(text, "a|an|only|single|sole|lone|just|once|unique|someone")) known.add(1);
+  if (has(text, NONE)) known.add(0);
+  const near = has(text, "more|fewer|less|over|under");
+  return { zero: known.has(0), fits: (n) => known.has(n) || (near && (known.has(n - 1) || known.has(n + 1))) || (n === 0 && has(text, "all|every|everyone|everybody|each|entirely|completely|whole")) || (n === 2 && has(text, "both|pair|couple")) };
+}
+
 /** The rows and columns a text names outright. Null when it names one in a way this can't follow. */
-function lines(text, grid, speaker) {
+export function lines(text, grid, speaker) {
   const rows = new Set(), cols = new Set(), t = text.replace(/[-]/g, " ");
   for (const [, a, b] of t.matchAll(/\brows? (\d)(?: (?:and|or|than|to) (?:row )?(\d))?/g)) [a, b].filter(Boolean).forEach((n) => rows.add(Number(n)));
   for (const [, a, b] of t.matchAll(/\bcolumns? ([a-d])\b(?: (?:and|or|than|to) (?:column )?([a-d])\b)?/g)) [a, b].filter(Boolean).forEach((c) => cols.add(c));
@@ -129,21 +144,11 @@ export function mismatch(clue, sentences, grid, speaker) {
   for (const [way, words] of Object.entries(TOWARD)) {
     if (has(read, way) && !has(said, words)) return `the clue doesn't say "${way}"`;
   }
-  const numbers = (t) => {
-    const u = t.replace(/\brows? \d(?: (?:and|than) (?:row )?\d)?/g, " ").replace(/\b\d(?:st|nd|rd|th)\b/g, " ");
-    return [...u.matchAll(/\d+|[a-z]+/g)].map(([w]) => (/^\d/.test(w) ? Number(w) : NUMBERS.indexOf(w))).filter((n) => n >= 0);
-  };
-  const vague = has(said, "all|every|everyone|everybody|each|entirely|completely|half|evenly|equally|equal|most|rest|except|apart|but|both|either|same|whole|twice|dozen|pair|couple|last");
-  const known = new Set(numbers(said));
-  if (has(said, "a|an|only|single|sole|lone|just|once|unique|someone")) known.add(1);
-  if (has(said, "no|not|none|nobody|nothing|neither|never|without|free|nor|cannot|\\w+n't")) known.add(0);
-  for (const n of numbers(read)) {
-    const near = has(said, "more|fewer|less|over|under") && (known.has(n - 1) || known.has(n + 1));
-    if (!known.has(n) && !near && !vague) return `the clue doesn't give the number ${n}`;
-  }
+  const known = evidence(said), vague = has(said, ALL);
+  for (const n of numbers(read)) if (!known.fits(n) && !vague) return `the clue doesn't give the number ${n}`;
   if (has(said, "at least|at most|no (?:more|fewer|less) than|more than|fewer than|less than|or more|or fewer|or less|up to") && !has(read, "at least|at most|more|fewer|most|if")) return `it drops "at least" or "at most"`;
   const bad = has(said, "criminals?|guilty|crooks?|crooked|bent"), good = has(said, "innocents?|honest|clean");
-  const turned = known.has(0) || vague || has(said, "\\w+n't|cannot|unless|outnumber|majority|divided|split");
+  const turned = known.zero || vague || has(said, "\\w+n't|cannot|unless|outnumber|majority|divided|split");
   if (bad !== good && !turned && !has(read, bad ? "criminals?" : "innocents?")) return `it swaps criminal and innocent`;
   return null;
 }
@@ -155,7 +160,7 @@ export function sameBoards(grid, a, b) {
   return true;
 }
 /** False when a meaning allows every board or none, because no real clue does that. */
-function informative(grid, meaning) {
+export function informative(grid, meaning) {
   const test = compile(grid, meaning);
   let yes = false, no = false;
   for (let w = 0; w <= FULL && !(yes && no); w++) if (test(w)) yes = true; else no = true;

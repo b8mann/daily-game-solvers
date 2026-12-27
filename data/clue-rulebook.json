@@ -1,0 +1,29 @@
+{
+ "places": [
+  ["in row {row}", ["row", "$row"]],
+  ["in column {col}", ["col", "$col"]],
+  ["in {person}'s row", ["row", "$person.row"]],
+  ["in {person}'s column", ["col", "$person.col"]],
+  ["on (?:the|an) edges?", ["edges"]],
+  ["in (?:a|the) corners?", ["corners"]],
+  ["(?:in )?between {person} and {person2}", ["between", "$person", "$person2"]],
+  ["above {person}", ["above", "$person"]],
+  ["below {person}", ["below", "$person"]],
+  ["to the left of {person}", ["left", "$person"]],
+  ["to the right of {person}", ["right", "$person"]],
+  ["neighbou?ring {person}", ["neighbors", "$person"]]
+ ],
+ "rules": [
+  {"pattern": "{person} is (?:also )?(?:an? )?{label}", "means": ["is", "$person", "$label"]},
+  {"pattern": "{person}'s neighbou?r {person2} is (?:an? )?{label}", "means": ["and", ["size", ["and", ["one", "$person2"], ["neighbors", "$person"]], 1], ["is", "$person2", "$label"]]},
+  {"pattern": "{person} is one of the 1 {label} {place}", "means": ["and", ["size", ["and", ["one", "$person"], "$place"], 1], ["is", "$person", "$label"], ["count", ["of", "$place", "$label"], ["=", 1]]]},
+  {"pattern": "there (?:is|are) {q} {label}s? {place}", "means": ["count", ["of", "$place", "$label"], "$q"]},
+  {"pattern": "{person} has {q} {label} neighbou?rs?", "means": ["count", ["of", ["neighbors", "$person"], "$label"], "$q"]},
+  {"pattern": "{person} has {q} {label} neighbou?rs? {place}", "means": ["count", ["of", ["and", ["neighbors", "$person"], "$place"], "$label"], "$q"]},
+  {"pattern": "{person} and {person2} have {q} {label} neighbou?rs? in common", "means": ["count", ["of", ["and", ["neighbors", "$person"], ["neighbors", "$person2"]], "$label"], "$q"]},
+  {"pattern": "{person} has (?:an? )?{label} directly {dir} {person2}", "means": ["count", ["next_to", ["one", "$person2"], "any", "$label", "$dir"], ["=", 1]]},
+  {"pattern": "there are more {label}s among {prof}s than any other profession", "means": ["most", "prof", "$prof.index", "$label"]},
+  {"pattern": "(?:all )?{label}s {place} are connected", "means": ["connected", "$place", "$label"]},
+  {"pattern": "the only {label} {place} is an? {prof}", "means": ["and", ["count", ["of", "$place", "$label"], ["=", 1]], ["count", ["of", ["and", "$place", ["prof", "$prof"]], "$label"], ["=", 1]]]}
+ ]
+}
