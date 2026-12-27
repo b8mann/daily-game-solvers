@@ -135,7 +135,11 @@ export function describe(grid, meaning) {
       case "size": return [];
       case "count": return [`there ${one(a[1]) ? "is" : "are"} ${many(a[1])} ${group(a[0], a[1])}`];
       case "more": return [`there are more ${group(a[0])} than ${group(a[1])}`];
-      case "equal": return [`there are as many ${group(a[0])} as ${group(a[1])}`];
+      case "equal": {
+        const [[f, [k, x], l], [f2, [k2, y], l2]] = a, is = (p, v) => `${who(p)} is ${v === "criminal" ? "a criminal" : "innocent"}`, other = { criminal: "innocent", innocent: "criminal" };
+        if (f === "of" && f2 === "of" && k === "one" && k2 === "one") return [`either ${is(x, l)} and ${is(y, l2)}, or ${is(x, other[l])} and ${is(y, other[l2])}`];
+        return [`there are as many ${group(a[0])} as ${group(a[1])}`];
+      }
       case "connected": return [`all ${a[1]}s ${place(a[0])} are connected, and there is at least one`];
       case "and": return a.flatMap(say);
       case "if": return [`if ${say(a[0]).join(" and ")}, then ${say(a[1]).join(" and ")}`];

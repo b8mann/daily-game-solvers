@@ -88,18 +88,22 @@
    ],
    "person": 10,
    "clue": "Walk a full circle around me and you won't meet one crook",
+   "answer": {
+    "result": "read",
+    "meaning": "[\"count\",[\"of\",[\"neighbors\",\"Kofi\"],\"criminal\"],[\"=\",0]]",
+    "rules": [
+     {
+      "pattern": "walk a full circle around {person} and you won't meet one crook",
+      "means": "[\"count\",[\"of\",[\"neighbors\",\"$person\"],\"criminal\"],[\"=\",0]]"
+     }
+    ]
+   },
    "cards": [
     {
      "person": 10,
      "label": "innocent"
     }
-   ],
-   "answer": {
-    "result": "read",
-    "sentences": [
-     "All people neighboring Kofi are innocent"
-    ]
-   }
+   ]
   },
   {
    "id": "opposites",
@@ -187,6 +191,16 @@
    ],
    "person": 14,
    "clue": "Seth and Tara took opposite paths: one of them went bad, the other stayed honest",
+   "answer": {
+    "result": "read",
+    "meaning": "[\"equal\",[\"of\",[\"person\",\"Seth\"],\"criminal\"],[\"of\",[\"person\",\"Tara\"],\"innocent\"]]",
+    "rules": [
+     {
+      "pattern": "{person} and {person2} took opposite paths: one of them went bad, the other stayed honest",
+      "means": "[\"equal\",[\"of\",[\"person\",\"$person\"],\"criminal\"],[\"of\",[\"person\",\"$person2\"],\"innocent\"]]"
+     }
+    ]
+   },
    "cards": [
     {
      "person": 14,
@@ -196,14 +210,7 @@
      "person": 18,
      "label": "criminal"
     }
-   ],
-   "answer": {
-    "result": "read",
-    "sentences": [
-     "If Seth is a criminal then Tara is innocent",
-     "If Seth is innocent then Tara is a criminal"
-    ]
-   }
+   ]
   },
   {
    "id": "bad-apple",
@@ -291,6 +298,16 @@
    ],
    "person": 11,
    "clue": "The whole right-hand column has a single bad apple",
+   "answer": {
+    "result": "read",
+    "meaning": "[\"count\",[\"of\",[\"column\",\"D\"],\"criminal\"],[\"=\",1]]",
+    "rules": [
+     {
+      "pattern": "the whole right-hand column has a single bad apple",
+      "means": "[\"count\",[\"of\",[\"column\",\"D\"],\"criminal\"],[\"=\",1]]"
+     }
+    ]
+   },
    "cards": [
     {
      "person": 11,
@@ -300,13 +317,7 @@
      "person": 3,
      "label": "criminal"
     }
-   ],
-   "answer": {
-    "result": "read",
-    "sentences": [
-     "There is 1 criminal in column D"
-    ]
-   }
+   ]
   },
   {
    "id": "vague",
@@ -394,16 +405,17 @@
    ],
    "person": 4,
    "clue": "Ivo has been hanging around with the wrong crowd",
+   "answer": {
+    "result": "cant_tell",
+    "meaning": "",
+    "rules": []
+   },
    "cards": [
     {
      "person": 4,
      "label": "innocent"
     }
-   ],
-   "answer": {
-    "result": "cant_tell",
-    "sentences": []
-   }
+   ]
   }
  ]
 }
