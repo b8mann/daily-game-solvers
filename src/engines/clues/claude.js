@@ -1,5 +1,5 @@
 /** Sends one clue to the Claude API with the visitor's own key. The key goes to Anthropic and nowhere else. */
-export const MODEL = "claude-haiku-5-5", EFFORT = "medium";
+export const MODEL = "claude-sonnet-5-6", EFFORT = "medium";
 
 export class ReaderError extends Error {}
 

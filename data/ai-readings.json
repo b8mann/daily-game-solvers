@@ -1,0 +1,409 @@
+{
+ "model": "claude-sonnet-5-6",
+ "date": "2026-12-27",
+ "examples": [
+  {
+   "id": "circle",
+   "people": [
+    {
+     "name": "Ada",
+     "profession": "baker"
+    },
+    {
+     "name": "Ben",
+     "profession": "baker"
+    },
+    {
+     "name": "Cleo",
+     "profession": "pilot"
+    },
+    {
+     "name": "Dev",
+     "profession": "nurse"
+    },
+    {
+     "name": "Elif",
+     "profession": "nurse"
+    },
+    {
+     "name": "Finn",
+     "profession": "pilot"
+    },
+    {
+     "name": "Gita",
+     "profession": "baker"
+    },
+    {
+     "name": "Hugo",
+     "profession": "judge"
+    },
+    {
+     "name": "Iris",
+     "profession": "judge"
+    },
+    {
+     "name": "Juan",
+     "profession": "coder"
+    },
+    {
+     "name": "Kofi",
+     "profession": "coder"
+    },
+    {
+     "name": "Lena",
+     "profession": "nurse"
+    },
+    {
+     "name": "Milo",
+     "profession": "pilot"
+    },
+    {
+     "name": "Nora",
+     "profession": "judge"
+    },
+    {
+     "name": "Omar",
+     "profession": "coder"
+    },
+    {
+     "name": "Pia",
+     "profession": "baker"
+    },
+    {
+     "name": "Quin",
+     "profession": "nurse"
+    },
+    {
+     "name": "Rosa",
+     "profession": "pilot"
+    },
+    {
+     "name": "Seth",
+     "profession": "judge"
+    },
+    {
+     "name": "Tara",
+     "profession": "coder"
+    }
+   ],
+   "person": 10,
+   "clue": "Walk a full circle around me and you won't meet one crook",
+   "cards": [
+    {
+     "person": 10,
+     "label": "innocent"
+    }
+   ],
+   "answer": {
+    "result": "read",
+    "sentences": [
+     "All people neighboring Kofi are innocent"
+    ]
+   }
+  },
+  {
+   "id": "opposites",
+   "people": [
+    {
+     "name": "Ada",
+     "profession": "baker"
+    },
+    {
+     "name": "Ben",
+     "profession": "baker"
+    },
+    {
+     "name": "Cleo",
+     "profession": "pilot"
+    },
+    {
+     "name": "Dev",
+     "profession": "nurse"
+    },
+    {
+     "name": "Elif",
+     "profession": "nurse"
+    },
+    {
+     "name": "Finn",
+     "profession": "pilot"
+    },
+    {
+     "name": "Gita",
+     "profession": "baker"
+    },
+    {
+     "name": "Hugo",
+     "profession": "judge"
+    },
+    {
+     "name": "Iris",
+     "profession": "judge"
+    },
+    {
+     "name": "Juan",
+     "profession": "coder"
+    },
+    {
+     "name": "Kofi",
+     "profession": "coder"
+    },
+    {
+     "name": "Lena",
+     "profession": "nurse"
+    },
+    {
+     "name": "Milo",
+     "profession": "pilot"
+    },
+    {
+     "name": "Nora",
+     "profession": "judge"
+    },
+    {
+     "name": "Omar",
+     "profession": "coder"
+    },
+    {
+     "name": "Pia",
+     "profession": "baker"
+    },
+    {
+     "name": "Quin",
+     "profession": "nurse"
+    },
+    {
+     "name": "Rosa",
+     "profession": "pilot"
+    },
+    {
+     "name": "Seth",
+     "profession": "judge"
+    },
+    {
+     "name": "Tara",
+     "profession": "coder"
+    }
+   ],
+   "person": 14,
+   "clue": "Seth and Tara took opposite paths: one of them went bad, the other stayed honest",
+   "cards": [
+    {
+     "person": 14,
+     "label": "innocent"
+    },
+    {
+     "person": 18,
+     "label": "criminal"
+    }
+   ],
+   "answer": {
+    "result": "read",
+    "sentences": [
+     "If Seth is a criminal then Tara is innocent",
+     "If Seth is innocent then Tara is a criminal"
+    ]
+   }
+  },
+  {
+   "id": "bad-apple",
+   "people": [
+    {
+     "name": "Amir",
+     "profession": "farmer"
+    },
+    {
+     "name": "Bea",
+     "profession": "singer"
+    },
+    {
+     "name": "Cai",
+     "profession": "guard"
+    },
+    {
+     "name": "Dora",
+     "profession": "farmer"
+    },
+    {
+     "name": "Emil",
+     "profession": "clerk"
+    },
+    {
+     "name": "Fay",
+     "profession": "guard"
+    },
+    {
+     "name": "Gus",
+     "profession": "painter"
+    },
+    {
+     "name": "Hana",
+     "profession": "singer"
+    },
+    {
+     "name": "Ivo",
+     "profession": "painter"
+    },
+    {
+     "name": "Jade",
+     "profession": "clerk"
+    },
+    {
+     "name": "Kai",
+     "profession": "farmer"
+    },
+    {
+     "name": "Lola",
+     "profession": "guard"
+    },
+    {
+     "name": "Mei",
+     "profession": "singer"
+    },
+    {
+     "name": "Noah",
+     "profession": "painter"
+    },
+    {
+     "name": "Otto",
+     "profession": "clerk"
+    },
+    {
+     "name": "Priya",
+     "profession": "farmer"
+    },
+    {
+     "name": "Rafa",
+     "profession": "guard"
+    },
+    {
+     "name": "Suki",
+     "profession": "singer"
+    },
+    {
+     "name": "Theo",
+     "profession": "painter"
+    },
+    {
+     "name": "Vera",
+     "profession": "clerk"
+    }
+   ],
+   "person": 11,
+   "clue": "The whole right-hand column has a single bad apple",
+   "cards": [
+    {
+     "person": 11,
+     "label": "innocent"
+    },
+    {
+     "person": 3,
+     "label": "criminal"
+    }
+   ],
+   "answer": {
+    "result": "read",
+    "sentences": [
+     "There is 1 criminal in column D"
+    ]
+   }
+  },
+  {
+   "id": "vague",
+   "people": [
+    {
+     "name": "Amir",
+     "profession": "farmer"
+    },
+    {
+     "name": "Bea",
+     "profession": "singer"
+    },
+    {
+     "name": "Cai",
+     "profession": "guard"
+    },
+    {
+     "name": "Dora",
+     "profession": "farmer"
+    },
+    {
+     "name": "Emil",
+     "profession": "clerk"
+    },
+    {
+     "name": "Fay",
+     "profession": "guard"
+    },
+    {
+     "name": "Gus",
+     "profession": "painter"
+    },
+    {
+     "name": "Hana",
+     "profession": "singer"
+    },
+    {
+     "name": "Ivo",
+     "profession": "painter"
+    },
+    {
+     "name": "Jade",
+     "profession": "clerk"
+    },
+    {
+     "name": "Kai",
+     "profession": "farmer"
+    },
+    {
+     "name": "Lola",
+     "profession": "guard"
+    },
+    {
+     "name": "Mei",
+     "profession": "singer"
+    },
+    {
+     "name": "Noah",
+     "profession": "painter"
+    },
+    {
+     "name": "Otto",
+     "profession": "clerk"
+    },
+    {
+     "name": "Priya",
+     "profession": "farmer"
+    },
+    {
+     "name": "Rafa",
+     "profession": "guard"
+    },
+    {
+     "name": "Suki",
+     "profession": "singer"
+    },
+    {
+     "name": "Theo",
+     "profession": "painter"
+    },
+    {
+     "name": "Vera",
+     "profession": "clerk"
+    }
+   ],
+   "person": 4,
+   "clue": "Ivo has been hanging around with the wrong crowd",
+   "cards": [
+    {
+     "person": 4,
+     "label": "innocent"
+    }
+   ],
+   "answer": {
+    "result": "cant_tell",
+    "sentences": []
+   }
+  }
+ ]
+}

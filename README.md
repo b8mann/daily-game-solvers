@@ -20,6 +20,16 @@ This needs your own Claude API key. The key stays in the tab's memory and is sen
 
 `eval/clues/` has the labelled test clues, all written for this project, and the scripts that measure the readings. `node eval/clues/score.js heldout` scores the rules alone.
 
+Measured on 2026-12-27, one run per model, on 168 oddly worded clues held back until the prompt and checks were final. A reading counts as right only if it allows exactly the same boards as the clue's label.
+
+| | Read correctly | Read wrongly | Not read |
+| --- | --- | --- | --- |
+| Rules alone | 20 (11.9%) | 0 | 148 |
+| Rules, then Claude Haiku 5.5 | 116 (69.0%) | 1 | 51 |
+| Rules, then Claude Sonnet 5.6 (used on the site) | 152 (90.5%) | 1 | 15 |
+
+Each model also gave a meaning to 1 of 27 texts that were vague or only chatter. The clues and labels were written by Claude too, which may make them easier for it than clues from people. They are odd on purpose, so this says nothing about how often the rules fail in the real game. The runs went through the Claude Code command line, not the direct API call the site makes. The word checks are weak on one thing: they caught 70 of 148 readings with criminal and innocent swapped on purpose, so the confirm step matters.
+
 ## Run it
 
 There is nothing to install or build. Serve the folder and open it:

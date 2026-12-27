@@ -1,7 +1,9 @@
 import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
 import test from "node:test";
 import { BOARDS, cases, demos, rules } from "../eval/clues/cases.js";
 import { claude, ReaderError } from "../src/engines/clues/claude.js";
+import { Grid } from "../src/engines/clues/grid.js";
 import { solveCards } from "../src/engines/clues/own.js";
 import { Parser } from "../src/engines/clues/parser.js";
 import { FORMS, check, meaningOf, readClue, sameBoards } from "../src/engines/clues/reader.js";
@@ -69,4 +71,14 @@ test("the request carries the key only in its header, and failures are explained
 test("the test clues don't repeat, and none is also an example", () => {
   const all = [...cases("dev"), ...cases("heldout"), ...demos()].map((c) => c.text.toLowerCase());
   assert.equal(new Set(all).size, all.length);
+});
+
+test("the recorded examples pass the checks, and each reading proves someone", () => {
+  const { examples } = JSON.parse(readFileSync(new URL("../data/ai-readings.json", import.meta.url)));
+  const kinds = examples.map((e) => {
+    const got = check(e.answer, e.clue, e.person, new Grid(e.people), rules);
+    if (got.kind === "read") assert.ok(solveCards(e.people, e.cards.map((c) => (c.person === e.person ? { ...c, clue: e.clue, reading: got.sentences } : c)), rules).solver.deduce().size, e.id);
+    return got.kind;
+  });
+  assert.deepEqual(kinds, ["read", "read", "read", "cant_tell"]);
 });
