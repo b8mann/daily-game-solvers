@@ -313,3 +313,6 @@ footer p { max-width: 1232px; margin: 0 auto; }
 .reading { margin: 8px 0 0 20px; font-weight: 600; }
 .card { white-space: normal; }
 .read-as { margin-top: 8px; font-size: 16px; }
+.scores { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: 16px; font-variant-numeric: tabular-nums; }
+.scores th, .scores td { padding: 6px 8px; border-bottom: 1px solid var(--line, currentColor); text-align: right; vertical-align: bottom; }
+.scores th[scope="row"] { text-align: left; font-weight: 400; }

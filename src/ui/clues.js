@@ -3,7 +3,7 @@ import { Parser } from "../engines/clues/parser.js";
 import { Solver } from "../engines/clues/solver.js";
 import { enterOwn } from "./clues-own.js";
 import { button, count, h, plural, today } from "./dom.js";
-import { aiReadings, clueBoards, clueRules } from "./data.js";
+import { aiReadings, aiResults, clueBoards, clueRules } from "./data.js";
 import { suspects } from "./suspects.js";
 import { clueMath, proofMath } from "./clue-math.js";
 import { formula } from "./math.js";
@@ -63,7 +63,7 @@ export async function mount(root) {
     button("Clues read by AI", "lightbulb", () => {
       const mine = ++asked;
       running?.stop();
-      aiReadings().then((all) => { if (mine === asked && root.isConnected) aiExamples(ui, rules, all, () => watch(), () => enterOwn(ui, rules, () => watch())); },
+      Promise.all([aiReadings(), aiResults()]).then(([all, results]) => { if (mine === asked && root.isConnected) aiExamples(ui, rules, all, results, () => watch(), () => enterOwn(ui, rules, () => watch())); },
         () => { error.textContent = "The examples didn't load. Try again."; });
     }), error);
   };

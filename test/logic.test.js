@@ -6,6 +6,7 @@ import { LOGIC_SYSTEM, checkLogic, describe, readByRules, rulesUsed, toMeaning, 
 import { Grid } from "../src/engines/clues/grid.js";
 import { solveCards } from "../src/engines/clues/own.js";
 import { Parser } from "../src/engines/clues/parser.js";
+import { confusion, percent } from "../src/engines/clues/stats.js";
 import { mismatch, sameBoards } from "../src/engines/clues/checks.js";
 
 const rulebook = JSON.parse(readFileSync(new URL("../data/clue-rulebook.json", import.meta.url)));
@@ -103,4 +104,12 @@ test("the recorded examples pass the checks, and each reading proves someone", (
 test("the test clues don't repeat, and none is also an example", () => {
   const all = [...cases("dev"), ...cases("heldout"), ...demos()].map((c) => c.text.toLowerCase());
   assert.equal(new Set(all).size, all.length);
+});
+
+test("the published scores follow from the counts", () => {
+  const { sets } = JSON.parse(readFileSync(new URL("../data/ai-results.json", import.meta.url))), readme = readFileSync(new URL("../README.md", import.meta.url), "utf8");
+  for (const s of sets) {
+    const c = confusion(s);
+    assert.ok(readme.includes(`| ${s.name} | ${[c.tp, c.fp, c.fn, c.tn, ...[c.precision, c.recall, c.f1, c.specificity].map(percent)].join(" | ")} |`), s.name);
+  }
 });

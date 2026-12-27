@@ -1,0 +1,8 @@
+{
+ "model": "claude-sonnet-5-6",
+ "date": "2026-12-27",
+ "sets": [
+  { "name": "Real clues, 26 archive puzzles", "right": 308, "wrong": 0, "declined": 0, "missed": 0, "refused": 0, "noise": 212, "noiseRead": 2 },
+  { "name": "Oddly worded clues", "right": 155, "wrong": 1, "declined": 4, "missed": 0, "refused": 8, "noise": 27, "noiseRead": 1 }
+ ]
+}

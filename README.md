@@ -20,6 +20,20 @@ This needs your own Claude API key. The key stays in the tab's memory and is sen
 
 Measured on 2026-12-27 with Claude Sonnet 5.6, one run each. A reading counts as right only if it allows exactly the same boards as the known meaning. A clue can be missed in three ways, all counted against the reader: Claude declines, Claude wrongly says there is no clue, or the checks refuse its answer. Saying "no clue" is correct only for a text that has none. For this test the solver started with a small rulebook (`data/clue-rulebook.json`) covering only what the game's tutorial and definitions support. The site itself starts with the full rules.
 
+**As a yes/no test,** where positive means a real clue:
+
+| | TP | FP | FN | TN | Precision | Recall | F1 | Specificity |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Real clues, 26 archive puzzles | 308 | 2 | 0 | 210 | 99.4% | 100.0% | 99.7% | 99.1% |
+| Oddly worded clues | 155 | 2 | 13 | 26 | 98.7% | 92.3% | 95.4% | 96.3% |
+
+- TP: a real clue read correctly.
+- FP: a wrong meaning that got through, from a misread clue or from a text that has no usable clue.
+- FN: a real clue without a correct reading. The 13 are 4 declined, 8 refused by the checks and 1 misread.
+- TN: a text with no usable clue that was given no meaning.
+
+The misread clue counts as both FP and FN. These scores are for the rulebook and Claude together. The details and limits of each set follow.
+
 **Real clues:** the 308 clues in the game's 26 free archive puzzles.
 
 | Real clues | Read correctly | Read wrongly | Declined | Wrongly called "no clue" | Refused by the checks |

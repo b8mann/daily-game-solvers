@@ -4,6 +4,7 @@ import { Grid } from "../engines/clues/grid.js";
 import { Parser, UnknownClue } from "../engines/clues/parser.js";
 import { checkLogic, readLogic } from "../engines/clues/logic.js";
 import { Solver } from "../engines/clues/solver.js";
+import { confusion, percent } from "../engines/clues/stats.js";
 import { clueMath, proofMath } from "./clue-math.js";
 import { button, h } from "./dom.js";
 import { formula } from "./math.js";
@@ -73,8 +74,20 @@ export function askClaude(ui, { grid, rules, person, clue, back, use }) {
   if (key) ask(); else enterKey();
 }
 
+/** The measured results, with what they do and don't show. */
+function scores({ model, date, sets }) {
+  const rows = sets.map((s) => ({ ...s, ...confusion(s) }));
+  const row = (title, cell) => h("tr", h("th", { scope: "row" }, title), rows.map((r) => h("td", cell(r))));
+  return [h("h3", "How often it's right"), h("table.scores",
+    h("thead", h("tr", h("td"), rows.map((r) => h("th", { scope: "col" }, r.name)))),
+    h("tbody", row("TP: real clue, read correctly", (r) => r.tp), row("FP: wrong meaning accepted", (r) => r.fp), row("FN: real clue, no correct reading", (r) => r.fn),
+      row("TN: no clue, and none read", (r) => r.tn), row("Precision", (r) => percent(r.precision)), row("Recall", (r) => percent(r.recall)), row("F1", (r) => percent(r.f1)), row("Specificity", (r) => percent(r.specificity)))),
+  ...rows.filter((r) => r.fn).map((r) => h("p.fine", `${r.name}, the ${r.fn} FN: ${r.declined} declined by the AI, ${r.refused} refused by our checks, ${r.missed} wrongly called "no clue" and ${r.wrong} misread. A misread clue counts as both FP and FN.`)),
+  h("p.fine", `One run each with ${model}, ${date}, starting from a small rulebook based on the game's tutorial. The archive isn't a clean test, because the solver's logic and rules were built on those same puzzles. The oddly worded clues were written by AI for this project.`)];
+}
+
 /** Recorded answers that anyone can click through without a key. */
-export function aiExamples(ui, rules, { model, date, examples }, leave, own) {
+export function aiExamples(ui, rules, { model, date, examples }, results, leave, own) {
   const show = (e) => {
     const grid = new Grid(e.people), parser = new Parser(grid, rules), solver = new Solver(grid), name = (p) => grid.people[p].name;
     const clues = grid.people.map((_, p) => (p === e.person ? e.clue : undefined)), known = new Map(e.cards.map((c) => [c.person, c.label]));
@@ -94,7 +107,7 @@ export function aiExamples(ui, rules, { model, date, examples }, leave, own) {
     } else body.push(h("p", h("b", { no_clue: "No clue in this text. ", cant_tell: "Not read: the AI declined. ", rejected: "Not read: our checks refused it. " }[got.kind]), got.kind === "no_clue" ? NO_CLUE : got.kind === "cant_tell" ? CANT_TELL : refused(got.why)));
     ui.stage.replaceChildren(suspects({ people: grid.people, clues, known, target: next?.[0], evidence: [e.person] }));
     say(ui.words, { note: `Recorded example, ${model}, ${date}`, title: "A clue the rules can't read", body: [...body,
-      h("p.fine", "The AI's answer was recorded and is replayed here. The proof is worked out now, in your browser. The AI only translates the clue. The solver does all the proving.")] });
+      h("p.fine", "The AI's answer was recorded and is replayed here. The proof is worked out now, in your browser. The AI only translates the clue. The solver does all the proving."), ...scores(results)] });
   };
   ui.setup.replaceChildren(h("div.pick", h("label", { for: "example" }, "Clue"), h("select", { id: "example", onchange: (x) => show(examples[x.currentTarget.value]) },
     examples.map((e, i) => h("option", { value: i }, `${e.people[e.person].name}: "${e.clue}"`)))), button("Back to generated boards", "arrow-counter-clockwise", leave));

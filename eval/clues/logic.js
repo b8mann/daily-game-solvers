@@ -20,6 +20,7 @@ import { EFFORT, MODEL } from "../../src/engines/clues/claude.js";
 import * as L from "../../src/engines/clues/logic.js";
 import { Parser } from "../../src/engines/clues/parser.js";
 import { mismatch, sameBoards } from "../../src/engines/clues/checks.js";
+import { confusion, percent } from "../../src/engines/clues/stats.js";
 import { cases, demos } from "./cases.js";
 
 const [mode, v1file] = process.argv.slice(2), wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -70,6 +71,10 @@ const table = (title, list, good) => { console.log(`\n${title}: ${list.length}`)
 table("Real clues", lc, ["read right"]);
 if (own) table("Vague clues, where declining is correct", lj.filter((x) => x.vague), ["declined"]);
 table("Texts with no clue, where \"no clue\" is correct", lj.filter((x) => !x.vague), ["called no clue"]);
+const by = (kind) => n(lc, (x) => x.got.kind === kind);
+const score = confusion({ right: n(lc, (x) => x.right) + n(clues, (x) => x.book === "right"), wrong: n(lc, (x) => read(x) && !x.right) + n(clues, (x) => x.book === "wrong"),
+  declined: by("cant_tell"), missed: by("no_clue"), refused: by("rejected"), noise: lj.length + n(jokes, (x) => x.book), noiseRead: n(lj, read) + n(jokes, (x) => x.book) });
+console.log(`\nRulebook and model together: TP ${score.tp}, FP ${score.fp}, FN ${score.fn}, TN ${score.tn}; ${["precision", "recall", "f1", "specificity"].map((k) => `${k} ${percent(score[k])}`).join(", ")}`);
 const clean = (w) => String(w ?? "").replace(/"[^"]*"|(mention|out|isn't valid) .*/g, "$1");
 console.log(`why not read: ${tally(lc.filter((x) => !read(x)), (x) => `${x.got.kind} ${clean(x.got.why)}${x.raw === "right" ? " [was right]" : ""}`)}`);
 console.log(`rules kept from ${n(lc, (x) => x.got.learned?.length)} of ${n(lc, read)} readings; refused: ${tally(lc.filter((x) => read(x) && !x.got.learned.length), (x) => x.got.unlearned.replace(/(meaning|slot|number).*/, "$1"))}`);
