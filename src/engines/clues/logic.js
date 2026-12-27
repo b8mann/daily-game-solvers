@@ -1,6 +1,5 @@
 /**
- * The second way to read a clue the rules can't: a language model writes the clue's meaning in the solver's own
- * formal language, plus a reusable rule (a sentence pattern and its meaning). Code checks both. A rule that passes
+ * Reads clues the rules can't. A language model writes the clue's meaning in the solver's own formal language, plus a reusable rule (a sentence pattern and its meaning). Code checks both. A rule that passes
  * can read later clues with no model at all.
  *
  * The model writes names, row numbers and column letters as a person would. `toMeaning` turns them into the
@@ -10,7 +9,7 @@ import { COLS, ROWS } from "./grid.js";
 import { Encoder } from "./clauses.js";
 import { compile } from "./meaning.js";
 import { Parser } from "./parser.js";
-import { evidence, FORMS, informative, lines, mismatch, sameBoards } from "./reader.js";
+import { evidence, FORMS, informative, lines, mismatch, sameBoards } from "./checks.js";
 
 const DIRECTIONS = ["above", "below", "left", "right"], LABELS = ["criminal", "innocent"], KINDS = { row: "row", column: "col", profession: "prof" };
 // What the model calls a slot -> what the parser calls it.
@@ -197,6 +196,12 @@ export function readByRules(learned, clue, speaker, grid, rules) {
   } catch { return null; }
 }
 
+/** The saved rules that `readByRules` needed for this clue. */
+export function rulesUsed(learned, clue, speaker, grid, rules) {
+  const alone = learned.find((r) => readByRules([r], clue, speaker, grid, rules));
+  return alone ? [alone] : learned.filter((r) => !readByRules(learned.filter((x) => x !== r), clue, speaker, grid, rules));
+}
+
 /** Whether a new rule reads any sentence the shipped rules know differently from how they do. */
 function clashes(rule, parser, rules) {
   const { grid } = parser, [a, b] = grid.people.map((p) => p.name), [j, j2] = grid.professions;
@@ -209,7 +214,8 @@ function clashes(rule, parser, rules) {
 
 /**
  * Checks a model's answer. The reading is { kind: "read", meaning, sentences, learned, unlearned }, where
- * `learned` holds rules worth saving and `unlearned` says why there are none. Other kinds are as in reader.js.
+ * `learned` holds rules worth saving and `unlearned` says why there are none. The other kinds are
+ * { kind: "no_clue" }, { kind: "cant_tell" } and { kind: "rejected", why }.
  */
 export function checkLogic(answer, clue, speaker, grid, rules) {
   if (answer?.result === "no_clue" || answer?.result === "cant_tell") return { kind: answer.result };

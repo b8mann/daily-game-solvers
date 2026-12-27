@@ -1,10 +1,12 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
-import { BOARDS, cases, rules } from "../eval/clues/cases.js";
-import { LOGIC_SYSTEM, checkLogic, describe, readByRules, toMeaning, toRule } from "../src/engines/clues/logic.js";
+import { BOARDS, cases, demos, rules } from "../eval/clues/cases.js";
+import { LOGIC_SYSTEM, checkLogic, describe, readByRules, rulesUsed, toMeaning, toRule } from "../src/engines/clues/logic.js";
+import { Grid } from "../src/engines/clues/grid.js";
+import { solveCards } from "../src/engines/clues/own.js";
 import { Parser } from "../src/engines/clues/parser.js";
-import { mismatch, sameBoards } from "../src/engines/clues/reader.js";
+import { mismatch, sameBoards } from "../src/engines/clues/checks.js";
 
 const rulebook = JSON.parse(readFileSync(new URL("../data/clue-rulebook.json", import.meta.url)));
 const grid = BOARDS.A, other = BOARDS.B, at = (n, g = grid) => g.index.get(n.toLowerCase());
@@ -73,4 +75,32 @@ test("a rule that disagrees with its own reading isn't kept", () => {
 
 test("the plain English for every tuning clue's logic passes the word checks", () => {
   for (const c of cases("dev")) if (Array.isArray(c.want)) assert.equal(mismatch(c.text, describe(c.grid, c.want), c.grid, c.speaker), null, c.text);
+});
+
+test("confirmed readings and saved rules reach the solver, and dropped text is reported", () => {
+  const iris = at("Iris"), card = { person: iris, label: "innocent", clue: "Nobody around me broke the law" };
+  const { meaning, learned } = checkLogic(quiet, card.clue, iris, grid, rules), solve = (c, saved) => solveCards(grid.people, [c], rules, saved);
+  assert.deepEqual(solve(card).skipped, [iris]);
+  const read = solve({ ...card, reading: meaning });
+  assert.deepEqual([read.skipped, read.unread, read.bySaved, read.solver.deduce().size], [[], [], [], 5]);
+  const saved = solve(card, learned);
+  assert.deepEqual([saved.skipped, saved.unread, saved.bySaved, saved.solver.deduce().size], [[], [], [iris], 5]);
+  assert.deepEqual(rulesUsed([...learned], card.clue, iris, grid, rules), learned);
+  assert.deepEqual(solve({ ...card, reading: ["nothing"] }).skipped, []);
+  assert.deepEqual(solve(card, [{ pattern: "((", means: 3 }]).skipped, [iris]);
+});
+
+test("the recorded examples pass the checks, and each reading proves someone", () => {
+  const { examples } = JSON.parse(readFileSync(new URL("../data/ai-readings.json", import.meta.url)));
+  const kinds = examples.map((e) => {
+    const got = checkLogic(e.answer, e.clue, e.person, new Grid(e.people), rules);
+    if (got.kind === "read") assert.ok(solveCards(e.people, e.cards.map((c) => (c.person === e.person ? { ...c, clue: e.clue, reading: got.meaning } : c)), rules).solver.deduce().size, e.id);
+    return got.kind;
+  });
+  assert.deepEqual(kinds, ["read", "read", "read", "cant_tell"]);
+});
+
+test("the test clues don't repeat, and none is also an example", () => {
+  const all = [...cases("dev"), ...cases("heldout"), ...demos()].map((c) => c.text.toLowerCase());
+  assert.equal(new Set(all).size, all.length);
 });

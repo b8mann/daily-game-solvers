@@ -54,10 +54,10 @@ export const cluesNotes = () => notes({
       "To explain a proof, drop clues one at a time and keep only those the contradiction needs.",
       "Mark the proved cards, read their clues and repeat."),
     p("So the solver never guesses on the board. Every mark has a proof behind it, as long as the clue was read correctly. The search can take exponential time in the worst case, because satisfiability is NP-complete. Here most proofs take only a few steps."),
-    p("On a board you type in, a clue the sentence rules can't read can go to a language model. It only rewords the clue into sentences the rules cover. You confirm the reading, and the solver does the proving."),
+    p("On a board you type in, a clue the sentence rules can't read can go to a language model. It translates the clue into the logic above and writes a rule for that wording. Code checks both, you confirm the reading, and the rule then reads the same wording without the model. The solver does all the proving."),
     p("The clues shown for a proof can't be cut further, though a different and shorter set may exist. The project's tests compare the verdicts with a separate check of all 2²⁰ possible boards. The site itself doesn't use that check."),
   ],
-  file: ["clues/clauses.js", "clues/dpll.js", "clues/solver.js", "clues/reader.js"],
+  file: ["clues/clauses.js", "clues/dpll.js", "clues/solver.js", "clues/logic.js"],
 });
 
 export const sudokuNotes = () => notes({

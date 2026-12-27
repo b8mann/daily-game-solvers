@@ -1,4 +1,4 @@
-import { SIZE } from "../engines/clues/grid.js";
+import { Grid, SIZE } from "../engines/clues/grid.js";
 import { Contradiction, readPeople, solveCards } from "../engines/clues/own.js";
 import { button, h, plural } from "./dom.js";
 import { clueMath, proofMath } from "./clue-math.js";
@@ -6,16 +6,19 @@ import { formula } from "./math.js";
 import { playing, say } from "./page.js";
 import { proofView } from "./proof.js";
 import { suspects } from "./suspects.js";
-import { askClaude } from "./clue-reader.js";
+import { describe, rulesUsed } from "../engines/clues/logic.js";
+import { askClaude, ruleText } from "./clue-reader.js";
 
-const KEY = "clues-own";
-const load = () => { try { return JSON.parse(localStorage.getItem(KEY)) ?? {}; } catch { return {}; } };
-const save = (state) => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { /* private browsing: nothing is kept */ } };
+const BOARD = "clues-own", SAVED = "clues-saved-rules";
+const load = (key) => { try { return JSON.parse(localStorage.getItem(key)); } catch { return null; } };
+const save = (key, state) => { try { localStorage.setItem(key, JSON.stringify(state)); } catch { /* private browsing: nothing is kept */ } };
 
 /** Type in the board you are playing. Names first, then each card as it opens. `leave` goes back. */
 export function enterOwn(ui, rules, leave) {
-  let { names = "", cards = [] } = load();
-  const keep = () => save({ names, cards });
+  let { names = "", cards = [] } = load(BOARD) ?? {}, learned = load(SAVED);
+  if (!Array.isArray(learned)) learned = [];
+  const keep = () => save(BOARD, { names, cards });
+  const learn = (list) => { learned = list; save(SAVED, learned); };
   const quit = () => button("Back to generated boards", "arrow-counter-clockwise", leave);
 
   function people() {
@@ -34,7 +37,8 @@ export function enterOwn(ui, rules, leave) {
     }
     say(ui.words, { title: "Who is on the board?", body: [
       h("label", { for: "names" }, "Type all 20 people, one per line, left to right and top to bottom."), area, error,
-      h("p.note", "What you type stays in this browser, unless you ask AI to read a clue. Then the board and that clue go to Anthropic.")] });
+      h("p.note", "What you type stays in this browser, unless you ask AI to read a clue. Then the board and that clue go to Anthropic."),
+      learned.length > 0 && h("details", h("summary", `${plural(learned.length, "clue rule")} saved from AI readings`), h("ul.reading", learned.map((r) => h("li", h("code", ruleText(r)), " ", button("Forget", null, () => { learn(learned.filter((x) => x !== r)); people(); }))))) ] });
     playing(ui.controls, h("div.buttons", next));
     draw();
   }
@@ -42,8 +46,10 @@ export function enterOwn(ui, rules, leave) {
   function solve() {
     const { people: all } = readPeople(names), name = (p) => all[p].name;
     const clueOf = (p) => cards.find((c) => c.person === p)?.clue;
-    const readAs = (p) => cards.find((c) => c.person === p)?.reading;
-    const quote = (p) => h("blockquote", h("b", name(p)), clueOf(p), readAs(p)?.length > 0 && h("p.read-as", h("b", "Read by AI, confirmed by you"), `${readAs(p).join(". ")}.`));
+    const quote = (p) => {
+      const mine = cards.find((c) => c.person === p)?.reading, saved = result?.bySaved.includes(p), told = mine ?? (saved && result.meanings.get(p));
+      return h("blockquote", h("b", name(p)), clueOf(p), told && told[0] !== "nothing" && h("p.read-as", h("b", saved ? "Read by a saved AI rule" : "Read by AI, confirmed by you"), `${describe(result?.solver.grid ?? new Grid(all), told).join(". ")}.`));
+    };
     ui.setup.replaceChildren(button("Undo last card", "arrow-counter-clockwise", () => { cards.pop(); keep(); solve(); }),
       button("Change names", "pencil-simple", people), quit());
     ui.setup.firstChild.disabled = !cards.length;
@@ -51,15 +57,16 @@ export function enterOwn(ui, rules, leave) {
 
     let result;
     try {
-      result = solveCards(all, cards, rules);
+      result = solveCards(all, cards, rules, learned);
     } catch (e) {
       if (!(e instanceof Contradiction)) throw e;
       ui.stage.replaceChildren(suspects({ people: all, clues: said, known, evidence: [cards.at(-1).person] }));
       say(ui.words, { title: "Something doesn't add up", body: [h("p", `These cards can't all be true. ${name(cards.at(-1).person)}'s card was the last one added, so check its verdict and clue first.`),
+        learned.length > 0 && h("p", "A rule saved from an AI reading may also have misread a clue. You can forget saved rules under Change names."),
         clueOf(cards.at(-1).person) && quote(cards.at(-1).person)] });
       return playing(ui.controls, h("div.buttons", button("Undo last card", "arrow-counter-clockwise", () => { cards.pop(); keep(); solve(); }, "go")));
     }
-    const { solver, unread, skipped, meanings } = result, moves = [...solver.deduce()], done = known.size === SIZE;
+    const { solver, unread, skipped, bySaved, meanings } = result, moves = [...solver.deduce()], done = known.size === SIZE;
 
     function open(p, label) {
       ui.stage.replaceChildren(suspects({ people: all, clues: said, known, target: p }));
@@ -78,9 +85,11 @@ export function enterOwn(ui, rules, leave) {
     ui.stage.replaceChildren(suspects({ people: all, clues: said, known, target: next?.[0], evidence: because, pickKnown: true,
       onpick: (p) => open(p, known.has(p) ? undefined : solver.deduce().get(p)) }));
     const byAi = (p) => button("Ask AI to read it", "lightbulb", () => askClaude(ui, { grid: solver.grid, rules, person: p, clue: clueOf(p), back: solve,
-      use: (reading) => { cards = cards.map((c) => (c.person === p ? { ...c, reading } : c)); keep(); solve(); } }));
+      use: (reading, fresh) => { cards = cards.map((c) => (c.person === p ? { ...c, reading } : c)); keep(); if (fresh.length) learn([...learned, ...fresh]); solve(); } }));
+    const forget = (p) => button("Wrong? Forget the rule", "x-circle", () => { const used = rulesUsed(learned, clueOf(p), p, solver.grid, rules); learn(learned.filter((r) => !used.includes(r))); solve(); });
     const warn = [...unread.map((p) => [h("p.error", `The solver can't read ${name(p)}'s clue, so it is being ignored. Select the card to reword it, or ask AI.`), quote(p), byAi(p)]),
-      ...skipped.map((p) => [h("p.note", `Part or all of what ${name(p)} said looks like chatter, so the solver skipped it.`), quote(p), byAi(p)])].flat();
+      ...skipped.map((p) => [h("p.note", `Part or all of what ${name(p)} said looks like chatter, so the solver skipped it.`), quote(p), byAi(p)]),
+      ...bySaved.map((p) => [h("p.note", `The solver read ${name(p)}'s clue with a rule saved from an earlier AI reading. Check that it's right.`), quote(p), forget(p)])].flat();
     if (done) say(ui.words, { title: "Every suspect is settled", body: warn });
     else if (!cards.length) say(ui.words, { title: "Open the first card", body: [h("p", "Select the card that starts face up in your game, then give its verdict and clue.")] });
     else if (next) {

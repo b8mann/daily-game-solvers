@@ -2,7 +2,9 @@
  * Measures the logic reader: the starting rulebook first, then rules saved from earlier answers, then the model.
  * Uses the Claude Code command line signed in on this computer, so it needs no API key.
  *
- *   node eval/clues/logic.js dev                   my own tuning clues, with every miss listed
+ *   node eval/clues/logic.js dev                   the tuning clues, with every miss listed
+ *   node eval/clues/logic.js heldout               the clues kept aside from tuning, with every miss listed
+ *   node eval/clues/logic.js demos                 record the site's examples in data/ai-readings.json
  *   node eval/clues/logic.js path/to/texts.js      other clues, only counts and outcomes
  *
  * A texts file exports `items`: [{ id, puzzle, grid, p, text, want }], where p is the speaker and want is the
@@ -17,13 +19,14 @@ import { pathToFileURL } from "node:url";
 import { EFFORT, MODEL } from "../../src/engines/clues/claude.js";
 import * as L from "../../src/engines/clues/logic.js";
 import { Parser } from "../../src/engines/clues/parser.js";
-import { sameBoards } from "../../src/engines/clues/reader.js";
-import { cases } from "./cases.js";
+import { mismatch, sameBoards } from "../../src/engines/clues/checks.js";
+import { cases, demos } from "./cases.js";
 
 const [mode, v1file] = process.argv.slice(2), wait = (ms) => new Promise((r) => setTimeout(r, ms));
-if (!mode) throw new Error("Usage: node eval/clues/logic.js dev|TEXTS.js");
+if (!mode) throw new Error("Usage: node eval/clues/logic.js dev|heldout|demos|TEXTS.js");
 const book = JSON.parse(readFileSync(new URL("../../data/clue-rulebook.json", import.meta.url)));
-const items = mode === "dev" ? cases("dev").map((c) => ({ id: c.id, puzzle: "dev", grid: c.grid, p: c.speaker, text: c.text, want: Array.isArray(c.want) ? c.want : null }))
+const own = ["dev", "heldout", "demos"].includes(mode);
+const items = own ? (mode === "demos" ? demos() : cases(mode)).map((c) => ({ ...c, puzzle: mode, grid: c.grid, p: c.speaker, text: c.text, want: Array.isArray(c.want) ? c.want : null }))
   : (await import(pathToFileURL(path(mode)))).items;
 const same = (x, m) => Boolean(x.want && m && sameBoards(x.grid, m, x.want));
 for (const x of items) { try { const r = new Parser(x.grid, book).parse(x.text, x.p); if (r.meaning[0] !== "nothing" && !r.skipped.length) x.book = same(x, r.meaning) ? "right" : "wrong"; } catch { /* unread */ } }
@@ -46,6 +49,12 @@ await Promise.all(Array.from({ length: 6 }, async () => {
     catch (e) { streak++; if (k === 3 || streak >= 12) { lost++; console.log(`${x.id} not answered: ${String(e.message).slice(0, 160)}`); break; } await wait(5000 * (k + 1)); }
   }
 }));
+if (mode === "demos") {
+  const examples = items.map((x) => ({ id: x.id, people: x.grid.people, person: x.p, clue: x.text, answer: x.answer,
+    cards: x.cards.map((c) => ({ person: x.grid.index.get(c.person.toLowerCase()), label: c.label })) }));
+  writeFileSync(new URL("../../data/ai-readings.json", import.meta.url), `${JSON.stringify({ model: MODEL, date: new Date().toISOString().slice(0, 10), examples }, null, 1)}\n`);
+  process.exit();
+}
 for (const x of left) if (x.answer) {
   x.got = L.checkLogic(x.answer, x.text, x.p, x.grid, book); x.right = same(x, x.got.meaning) && x.got.kind === "read";
   let raw = null; try { raw = L.toMeaning(x.grid, JSON.parse(x.answer.meaning)).meaning; } catch { /* not valid */ }
@@ -89,7 +98,13 @@ if (v1file && existsSync(v1file)) {
   const old = JSON.parse(readFileSync(v1file)), both = lc.filter((x) => old[x.id]);
   console.log(`\nSENTENCE VERSION on the same ${both.length} clues: right ${n(both, (x) => old[x.id][2])}, wrong ${n(both, (x) => old[x.id][1] === "read" && !old[x.id][2])}; logic version right ${n(both, (x) => x.right)}, wrong ${n(both, (x) => read(x) && !x.right)}; only sentence right ${n(both, (x) => old[x.id][2] && !x.right)}, only logic right ${n(both, (x) => !old[x.id][2] && x.right)}`);
 }
-if (mode === "dev") {
+if (own) {
+  // How much the word checks catch by themselves: break right readings in one small way and count the refusals.
+  const swaps = { "criminal and innocent swapped": (t) => t.replace(/criminal|innocent/, (w) => (w === "criminal" ? "innocent" : "criminal")), "number off by one": (t) => t.replace(/"=",(\d+)/, (_, k) => `"=",${Number(k) + 1}`) };
+  for (const [name, swap] of Object.entries(swaps)) {
+    const broken = clues.map((x) => [x, JSON.parse(swap(JSON.stringify(x.want)))]).filter(([x, m]) => !same(x, m));
+    console.log(`word checks alone, ${name}: caught ${n(broken, ([x, m]) => mismatch(x.text, L.describe(x.grid, m), x.grid, x.p))} of ${broken.length}`);
+  }
   for (const x of left) if (x.answer && (x.want ? !x.right || !x.got.learned.length : read(x))) console.log(`\n${x.text}\n  ${JSON.stringify(x.answer)}\n  ${x.got.kind} ${x.got.why ?? ""} ${x.got.unlearned ?? ""}`);
 }
 if (process.env.OUT) writeFileSync(process.env.OUT, JSON.stringify(Object.fromEntries(items.map((x) => [x.id, [x.want ? "clue" : "no clue", x.book ?? "", x.raw ?? "", x.got?.kind ?? "", Boolean(x.right), x.got?.learned?.length ?? 0]]))));

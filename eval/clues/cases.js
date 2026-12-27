@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { Grid } from "../../src/engines/clues/grid.js";
 import { Parser } from "../../src/engines/clues/parser.js";
-import { meaningOf } from "../../src/engines/clues/reader.js";
+import { meaningOf } from "../../src/engines/clues/checks.js";
 
 const read = (path) => readFileSync(new URL(path, import.meta.url), "utf8");
 const board = (names, jobs) => new Grid(names.split(" ").map((name, i) => ({ name, profession: jobs.split(" ")[i] })));

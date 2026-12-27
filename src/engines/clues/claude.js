@@ -3,7 +3,7 @@ export const MODEL = "claude-sonnet-5-6", EFFORT = "medium";
 
 export class ReaderError extends Error {}
 
-/** `ask` for reader.js. `key` is only held by the caller, in memory. */
+/** `ask` for logic.js. `key` is only held by the caller, in memory. */
 export const claude = (key, signal) => async ({ system, user, schema }) => {
   let reply;
   try {
