@@ -20,7 +20,11 @@ This needs your own Claude API key. The key stays in the tab's memory and is sen
 
 `eval/clues/` has the labelled test clues, all written for this project, and the scripts that measure the readings. `node eval/clues/score.js heldout` scores the rules alone.
 
-Measured on 2026-12-27, one run per model, on 168 oddly worded clues held back until the prompt and checks were final. A reading counts as right only if it allows exactly the same boards as the clue's label.
+Measured on 2026-12-27 with Claude Sonnet 5.6, one run each. A reading counts as right only if it allows exactly the same boards as the known meaning.
+
+**Real clues.** With the sentence rules switched off, Claude read 279 of the 308 clues in the game's 26 free archive puzzles correctly (90.6%), read 1 wrongly and left 28 unread. The rules' own readings are the answer key, since they read all 308. Of these clues, 87 are worded like a sentence in Claude's instructions. On the other 221 it got 196 right (88.7%). It also gave a meaning to 3 of 212 lines that carry no clue. The puzzles' text isn't in this repository.
+
+**Unusual wording.** The rules fail on wording they haven't seen, which the archive can't show. So this test uses 168 oddly worded clues held back until the prompt and checks were final.
 
 | | Read correctly | Read wrongly | Not read |
 | --- | --- | --- | --- |
