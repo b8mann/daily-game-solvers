@@ -84,12 +84,15 @@ export function enterOwn(ui, rules, leave) {
     const next = moves[0], because = next ? solver.explain(...next) : [];
     ui.stage.replaceChildren(suspects({ people: all, clues: said, known, target: next?.[0], evidence: because, pickKnown: true,
       onpick: (p) => open(p, known.has(p) ? undefined : solver.deduce().get(p)) }));
-    const byAi = (p) => button("Ask AI to read it", "lightbulb", () => askClaude(ui, { grid: solver.grid, rules, person: p, clue: clueOf(p), back: solve,
-      use: (reading, fresh) => { cards = cards.map((c) => (c.person === p ? { ...c, reading } : c)); keep(); if (fresh.length) learn([...learned, ...fresh]); solve(); } }));
+    const byAi = (p) => button("Ask AI to read it", "lightbulb", () => askClaude(ui, { grid: solver.grid, rules, person: p, clue: clueOf(p), back: (missed) => { if (missed) { cards = cards.map((c) => (c.person === p ? { ...c, missed } : c)); keep(); } solve(); },
+      use: (reading, fresh) => { cards = cards.map((c) => (c.person === p ? { ...c, reading, missed: undefined } : c)); keep(); if (fresh.length) learn([...learned, ...fresh]); solve(); } }));
     const forget = (p) => button("Wrong? Forget the rule", "x-circle", () => { const used = rulesUsed(learned, clueOf(p), p, solver.grid, rules); learn(learned.filter((r) => !used.includes(r))); solve(); });
-    const warn = [...unread.map((p) => [h("p.error", `The solver can't read ${name(p)}'s clue, so it is being ignored. Select the card to reword it, or ask AI.`), quote(p), byAi(p)]),
-      ...skipped.map((p) => [h("p.note", `Part or all of what ${name(p)} said looks like chatter, so the solver skipped it.`), quote(p), byAi(p)]),
-      ...bySaved.map((p) => [h("p.note", `The solver read ${name(p)}'s clue with a rule saved from an earlier AI reading. Check that it's right.`), quote(p), forget(p)])].flat();
+    const missed = (p) => cards.find((c) => c.person === p)?.missed;
+    const why = (p) => ({ declined: "The AI couldn't tell what it means.", refused: "The AI's reading didn't pass our checks." }[missed(p)] ?? "It doesn't fit the solver's rules.");
+    const lost = (p) => [h("p.error", h("b", "Clue not read. "), `${why(p)} The solver goes without what ${name(p)} said, so it may get stuck. Select the card to reword it, or ask AI.`), quote(p), byAi(p)];
+    const warn = [...unread.map(lost),
+      ...skipped.map((p) => (missed(p) ? lost(p) : [h("p.note", h("b", "Taken as no clue. "), `The rules found nothing about criminals or innocents in some or all of what ${name(p)} said. If there is a clue in it, ask AI to read it.`), quote(p), byAi(p)])),
+      ...bySaved.map((p) => [h("p.note", h("b", "Clue read by a saved rule. "), `The solver read ${name(p)}'s clue with a rule saved from an earlier AI reading. Check that it's right.`), quote(p), forget(p)])].flat();
     if (done) say(ui.words, { title: "Every suspect is settled", body: warn });
     else if (!cards.length) say(ui.words, { title: "Open the first card", body: [h("p", "Select the card that starts face up in your game, then give its verdict and clue.")] });
     else if (next) {

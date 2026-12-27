@@ -14,8 +14,9 @@ import { suspects } from "./suspects.js";
 // The visitor's key. It lives in this variable only, so closing or reloading the tab forgets it.
 let key = "";
 
-const NO_CLUE = "The AI says this is only chatter, so there is nothing for the solver to use.";
-const CANT_TELL = "The AI can't tell exactly what this clue means, so the solver ignores it. A guess could prove the wrong person guilty.";
+const NO_CLUE = "The AI says this is only chatter. If that's right, nothing is missing and the solver has nothing to use. If you do see a clue in it, ask again or reword it.";
+const CANT_TELL = "There may be a clue here, but the AI can't tell exactly what it means. So the solver goes without it, and may get stuck. A guess could prove the wrong person guilty.";
+const refused = (why) => `The AI gave a reading, but ${why}. The reading may still have been right, but the solver goes without it.`;
 const said = (name, clue) => h("blockquote", h("b", name), clue);
 const reading = (sentences) => h("ul.reading", sentences.map((s) => h("li", `${s}.`)));
 
@@ -58,9 +59,9 @@ export function askClaude(ui, { grid, rules, person, clue, back, use }) {
     if (stop.signal.aborted) return;
     const again = button("Ask again", "arrow-counter-clockwise", ask);
     const other = button("Use another key", "pencil-simple", () => { key = ""; enterKey(); });
-    if (got.kind === "no_clue") return show("Nothing to use here", [h("p", NO_CLUE)], button("Agree, it's chatter", "check-circle", () => use(["nothing"], []), "go"), again, cancel("Back"));
-    if (got.kind === "cant_tell") return show("The AI can't tell", [h("p", CANT_TELL)], again, other, cancel("Back"));
-    if (got.kind === "rejected") return show("That reading didn't pass the checks", [h("p", `The AI gave a reading, but ${got.why}. So it was thrown away.`)], again, other, cancel("Back"));
+    if (got.kind === "no_clue") return show("No clue in this text", [h("p", NO_CLUE)], button("Agree, there's no clue", "check-circle", () => use(["nothing"], []), "go"), again, cancel("Back"));
+    if (got.kind === "cant_tell") return show("Not read: the AI declined", [h("p", CANT_TELL)], again, other, button("Back", null, () => back("declined")));
+    if (got.kind === "rejected") return show("Not read: our checks refused it", [h("p", refused(got.why))], again, other, button("Back", null, () => back("refused")));
     const saves = got.learned.length > 0;
     show("Is this what the clue says?", [h("p", "The AI's logic says:"), reading(got.sentences), formula(...clueMath(grid, got.meaning)),
       saves && [h("p", `It also wrote ${got.learned.length === 1 ? "a rule" : "rules"} for this wording:`), ruleList(got.learned)],
@@ -90,7 +91,7 @@ export function aiExamples(ui, rules, { model, date, examples }, leave, own) {
       if (got.learned.length) body.push(h("p", "And its rule for reading this wording again without AI:"), ruleList(got.learned));
       if (next) body.push(h("h3", `So ${name(next[0])} must be ${next[1] === "criminal" ? "a criminal" : "innocent"}`), proofView(solver.prove(...next, [e.person]), name, ...next), formula(...proofMath([name(e.person)], name(next[0]), next[1])),
         moves.length > 1 && h("p", `The same clue also settles ${moves.slice(1).map(([p]) => name(p)).join(", ")}.`));
-    } else body.push(h("p", got.kind === "no_clue" ? NO_CLUE : got.kind === "cant_tell" ? CANT_TELL : `The AI gave a reading, but ${got.why}. So it was thrown away.`));
+    } else body.push(h("p", h("b", { no_clue: "No clue in this text. ", cant_tell: "Not read: the AI declined. ", rejected: "Not read: our checks refused it. " }[got.kind]), got.kind === "no_clue" ? NO_CLUE : got.kind === "cant_tell" ? CANT_TELL : refused(got.why)));
     ui.stage.replaceChildren(suspects({ people: grid.people, clues, known, target: next?.[0], evidence: [e.person] }));
     say(ui.words, { note: `Recorded example, ${model}, ${date}`, title: "A clue the rules can't read", body: [...body,
       h("p.fine", "The AI's answer was recorded and is replayed here. The proof is worked out now, in your browser. The AI only translates the clue. The solver does all the proving.")] });

@@ -18,25 +18,31 @@ The Clues solver reads clues with fixed sentence rules. When you enter your own 
 
 This needs your own Claude API key. The key stays in the tab's memory and is sent only to Anthropic. Without a key, the solver works as before.
 
-Measured on 2026-12-27 with Claude Sonnet 5.6, one run each. A reading counts as right only if it allows exactly the same boards as the known meaning. For this test the solver started with a small rulebook (`data/clue-rulebook.json`) covering only what the game's tutorial and definitions support. The site itself starts with the full rules.
+Measured on 2026-12-27 with Claude Sonnet 5.6, one run each. A reading counts as right only if it allows exactly the same boards as the known meaning. A clue can be missed in three ways, all counted against the reader: Claude declines, Claude wrongly says there is no clue, or the checks refuse its answer. Saying "no clue" is correct only for a text that has none. For this test the solver started with a small rulebook (`data/clue-rulebook.json`) covering only what the game's tutorial and definitions support. The site itself starts with the full rules.
 
 **Real clues:** the 308 clues in the game's 26 free archive puzzles.
 
-| | Read correctly | Read wrongly | Not read |
-| --- | --- | --- | --- |
-| Tutorial rulebook alone | 107 (34.7%) | 0 | 201 |
-| Rulebook, then Claude | 308 (100%) | 0 | 0 |
+| Real clues | Read correctly | Read wrongly | Declined | Wrongly called "no clue" | Refused by the checks |
+| --- | --- | --- | --- | --- | --- |
+| Tutorial rulebook alone (201 left for Claude) | 107 (34.7%) | 0 | | | |
+| Rulebook, then Claude | 308 (100%) | 0 | 0 | 0 | 0 |
 
-Carrying saved rules from puzzle to puzzle, 64 of those 201 clues needed Claude and saved rules read the other 137, none wrongly. Claude also gave a meaning to 2 of 212 lines that carry no clue. This isn't a clean test: the logic language, the full rules and the answer key were all built on these same puzzles, and an earlier version had already been scored on them. The puzzles' text isn't in this repository.
+| Texts with no clue | Correctly called "no clue" | Declined | Wrongly given a meaning |
+| --- | --- | --- | --- |
+| Claude, 212 texts | 206 | 4 | 2 |
+
+Carrying saved rules from puzzle to puzzle, 64 of those 201 clues needed Claude and saved rules read the other 137, none wrongly. This isn't a clean test: the logic language, the full rules and the answer key were all built on these same puzzles, and an earlier version had already been scored on them. The puzzles' text isn't in this repository.
 
 **Unusual wording:** 168 oddly worded clues that weren't used for tuning.
 
-| | Read correctly | Read wrongly | Not read |
-| --- | --- | --- | --- |
-| Tutorial rulebook alone | 11 (6.5%) | 0 | 157 |
-| Rulebook, then Claude | 155 (92.3%) | 1 | 12 |
+| Real clues | Read correctly | Read wrongly | Declined | Wrongly called "no clue" | Refused by the checks |
+| --- | --- | --- | --- | --- | --- |
+| Tutorial rulebook alone (157 left for Claude) | 11 (6.5%) | 0 | | | |
+| Rulebook, then Claude | 155 (92.3%) | 1 | 4 | 0 | 8 |
 
-Claude also gave a meaning to 1 of 27 texts that were vague or only chatter. These clues and labels were written by Claude too, which may make them easier for it than clues from people. Nearly every wording is different, so saved rules read only 1 of them.
+Of the 8 answers the checks refused, 6 were right and 2 were wrong.
+
+Another 27 texts were vague or only chatter: Claude declined 14, called 12 "no clue" and wrongly gave 1 a meaning. These clues and labels were written by Claude too, which may make them easier for it than clues from people. Nearly every wording is different, so saved rules read only 1 of them.
 
 The runs went through the Claude Code command line, not the direct API call the site makes. The word checks are weak: they caught 53 of 150 readings with criminal and innocent swapped on purpose, so the confirm step matters. `eval/clues/logic.js` runs these measurements on the project's own clues.
 

@@ -26,7 +26,7 @@ const [mode, v1file] = process.argv.slice(2), wait = (ms) => new Promise((r) => 
 if (!mode) throw new Error("Usage: node eval/clues/logic.js dev|heldout|demos|TEXTS.js");
 const book = JSON.parse(readFileSync(new URL("../../data/clue-rulebook.json", import.meta.url)));
 const own = ["dev", "heldout", "demos"].includes(mode);
-const items = own ? (mode === "demos" ? demos() : cases(mode)).map((c) => ({ ...c, puzzle: mode, grid: c.grid, p: c.speaker, text: c.text, want: Array.isArray(c.want) ? c.want : null }))
+const items = own ? (mode === "demos" ? demos() : cases(mode)).map((c) => ({ ...c, puzzle: mode, grid: c.grid, p: c.speaker, text: c.text, want: Array.isArray(c.want) ? c.want : null, vague: c.want === "cant_tell" }))
   : (await import(pathToFileURL(path(mode)))).items;
 const same = (x, m) => Boolean(x.want && m && sameBoards(x.grid, m, x.want));
 for (const x of items) { try { const r = new Parser(x.grid, book).parse(x.text, x.p); if (r.meaning[0] !== "nothing" && !r.skipped.length) x.book = same(x, r.meaning) ? "right" : "wrong"; } catch { /* unread */ } }
@@ -64,7 +64,12 @@ const n = (list, f) => list.filter(f).length, lc = left.filter((x) => x.want && 
 const read = (x) => x.got.kind === "read", tally = (list, f) => JSON.stringify(list.reduce((o, x) => { const k = f(x); o[k] = (o[k] ?? 0) + 1; return o; }, {}));
 console.log(`\nMODEL on what the rulebook left (${lc.length} clues, ${lj.length} no-clue texts; ${lost} unanswered)`);
 console.log(`before checks: ${tally(lc, (x) => x.raw)}; no-clue texts ${tally(lj, (x) => x.raw)}`);
-console.log(`after checks: right ${n(lc, (x) => x.right)}, wrong ${n(lc, (x) => read(x) && !x.right)}, not read ${n(lc, (x) => !read(x))}; no-clue texts given a meaning ${n(lj, read)}`);
+// Four ways to miss a clue, kept apart from texts that really have none. Calling a real clue "no clue" is a miss.
+const outcome = (x) => (read(x) ? (x.right ? "read right" : x.want ? "READ WRONG" : "WRONG: given a meaning") : { cant_tell: "declined", no_clue: x.want || x.vague ? "MISSED: called no clue" : "called no clue", rejected: "refused by the checks" }[x.got.kind]);
+const table = (title, list, good) => { console.log(`\n${title}: ${list.length}`); for (const [k, v] of Object.entries(JSON.parse(tally(list, outcome)))) console.log(`  ${String(v).padStart(4)}  ${k}${good.includes(k) ? "  (correct)" : ""}`); };
+table("Real clues", lc, ["read right"]);
+if (own) table("Vague clues, where declining is correct", lj.filter((x) => x.vague), ["declined"]);
+table("Texts with no clue, where \"no clue\" is correct", lj.filter((x) => !x.vague), ["called no clue"]);
 const clean = (w) => String(w ?? "").replace(/"[^"]*"|(mention|out|isn't valid) .*/g, "$1");
 console.log(`why not read: ${tally(lc.filter((x) => !read(x)), (x) => `${x.got.kind} ${clean(x.got.why)}${x.raw === "right" ? " [was right]" : ""}`)}`);
 console.log(`rules kept from ${n(lc, (x) => x.got.learned?.length)} of ${n(lc, read)} readings; refused: ${tally(lc.filter((x) => read(x) && !x.got.learned.length), (x) => x.got.unlearned.replace(/(meaning|slot|number).*/, "$1"))}`);
@@ -74,16 +79,16 @@ const ms = left.filter((x) => x.ms).map((x) => x.ms).sort((a, b) => a - b); cons
 const memo = new Map(), puzzles = [...new Set(items.map((x) => x.puzzle))];
 const byRule = (r, x) => { const k = `${r.pattern}|${JSON.stringify(r.means)}|${x.id}`; if (!memo.has(k)) memo.set(k, L.readByRules([r], x.text, x.p, x.grid, book)); return memo.get(k); };
 function replay(order, texts) {
-  const saved = [], out = { calls: 0, saved: 0, right: 0, wrong: 0, unread: 0, jokeRead: 0, ruleRight: 0, ruleWrong: 0, ruleJoke: 0, first: 0, second: 0, clues: 0 };
+  const saved = [], out = { calls: 0, saved: 0, right: 0, wrong: 0, declined: 0, missed: 0, refused: 0, jokeRead: 0, ruleRight: 0, ruleWrong: 0, ruleJoke: 0, first: 0, second: 0, clues: 0 };
   order.forEach((p, i) => {
     for (const x of texts.filter((t) => t.puzzle === p)) {
       if (x.want) out.clues++;
       if (x.book) { if (x.want) out[x.book]++; continue; }
       let hit = null; for (const r of saved) if ((hit = byRule(r, x))) break;
       if (hit) { out.saved++; const ok = same(x, hit); if (!x.want) { out.ruleJoke++; out.jokeRead++; } else { out[ok ? "ruleRight" : "ruleWrong"]++; out[ok ? "right" : "wrong"]++; } continue; }
-      if (!x.answer) { out.unread++; continue; }
+      if (!x.answer) continue;
       out.calls++; out[i < order.length / 2 ? "first" : "second"]++;
-      if (!x.want) { if (read(x)) out.jokeRead++; } else out[!read(x) ? "unread" : x.right ? "right" : "wrong"]++;
+      if (!x.want) { if (read(x)) out.jokeRead++; } else out[!read(x) ? { cant_tell: "declined", no_clue: "missed", rejected: "refused" }[x.got.kind] : x.right ? "right" : "wrong"]++;
       if (read(x)) for (const r of x.got.learned) saved.push(r);
     }
   });
@@ -92,7 +97,7 @@ function replay(order, texts) {
 console.log("\nCARRYING SAVED RULES (clues only, as the page marks the others)\nsite order  ", JSON.stringify(replay(puzzles, clues)), "\nreverse     ", JSON.stringify(replay([...puzzles].reverse(), clues)));
 let seed = 7; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648, runs = [];
 for (let i = 0; i < 20; i++) { const o = [...puzzles]; for (let j = o.length - 1; j > 0; j--) { const k = Math.floor(rnd() * (j + 1)); [o[j], o[k]] = [o[k], o[j]]; } runs.push(replay(o, clues)); }
-for (const k of ["right", "wrong", "unread", "calls", "saved", "ruleWrong"]) { const v = runs.map((r) => r[k]).sort((a, b) => a - b); console.log(`  20 random orders, ${k}: ${v[0]} to ${v.at(-1)}, median ${v[10]}`); }
+for (const k of ["right", "wrong", "declined", "missed", "refused", "calls", "saved", "ruleWrong"]) { const v = runs.map((r) => r[k]).sort((a, b) => a - b); console.log(`  20 random orders, ${k}: ${v[0]} to ${v.at(-1)}, median ${v[10]}`); }
 console.log("no-clue texts included, site order", JSON.stringify(replay(puzzles, items)));
 if (v1file && existsSync(v1file)) {
   const old = JSON.parse(readFileSync(v1file)), both = lc.filter((x) => old[x.id]);
