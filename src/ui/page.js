@@ -23,7 +23,7 @@ export function page(root, title, notes) {
 /** On a phone, picks what shows under the board. A wide window shows everything at once. */
 function openPane(layout, id) {
   layout.dataset.pane = id;
-  for (const b of layout.querySelectorAll(".panes button")) b.setAttribute("aria-pressed", String(b.dataset.pane === id));
+  for (const b of layout.querySelectorAll(".panes [data-pane]")) b.setAttribute("aria-pressed", String(b.dataset.pane === id));
   toTop(layout);
 }
 
@@ -110,6 +110,9 @@ export function player(place, { kinds, titles = [], reasons = [], show, onTry })
     if (at === last) stop();
   }
   place.closest(".layout").classList.add("watching");
+  // On a phone "Try it" sits with the tabs, which keeps the player to one row.
+  layout.querySelector(".panes .try")?.remove();
+  if (onTry) layout.querySelector(".panes").append(button("Try it", "hand-pointing", () => { stop(); onTry(); }, "try"));
   place.replaceChildren(h("div.timeline", { style: `max-width:${last * 64}px` }, h("div.blocks", { "aria-hidden": "true" }, blocks), slider, counter),
     h("div.buttons", back, main, next, onTry && button(h("span", "Try it", h("span.wide", " yourself")), "hand-pointing", () => { stop(); onTry(); }, "try")));
   // Reading on a phone means dragging the text, and the next step would replace it.
