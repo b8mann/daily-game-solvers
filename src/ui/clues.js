@@ -38,6 +38,14 @@ export async function mount(root) {
     return h("blockquote", h("b", name(p)), puzzle.clues[p], formula(...clueMath(grid, new Parser(grid, rules).parse(puzzle.clues[p], p).meaning)));
   };
 
+  // On a phone the cards are too small for their clues while the solver plays: tapping one shows its clue below the board.
+  ui.stage.addEventListener("click", (e) => {
+    const card = e.target.closest("div.card");
+    if (!matchMedia("(max-width: 860px)").matches || !card?.querySelector("q:not(.later)") || !card.closest(".watching")) return;
+    const p = [...card.parentElement.children].indexOf(card);
+    running.aside({ note: "On the card", title: `${name(p)}'s clue`, body: [quote(p), button("Back to the step", "arrow-counter-clockwise", () => running.again())] });
+  });
+
   const board = (view) => suspects({ people: puzzle.people, clues: puzzle.clues, ...view });
 
   async function pick(next) {
@@ -117,6 +125,8 @@ export async function mount(root) {
       const left = SIZE - solver.known.size;
       say(ui.words, message ?? (left === 0 ? { title: "Case closed", body: [h("p", slips ? `Solved with ${plural(slips, "guess", "guesses")} turned back.` : "Solved without a single guess.")] }
         : { title: at === null ? "Pick a suspect" : `What is ${name(at)}?`, body: [h("p", `${left} left. A verdict only counts if the clues on the open cards prove it.`)] }));
+      const said = [...solver.known.keys()].filter((p) => puzzle.clues[p] && !evidence.includes(p));
+      ui.words.querySelector(".explain").append(h("ul.open-clues", said.reverse().map((p) => h("li", h("b", name(p)), puzzle.clues[p]))));
       verdicts.forEach((b) => { b.disabled = at === null; });
     };
     const answer = (label) => {

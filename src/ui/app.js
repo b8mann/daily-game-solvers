@@ -7,13 +7,13 @@ import * as sudoku from "./sudoku.js";
 
 const GAMES = [
   { id: "sudoku", name: "Sudoku", icon: "grid-nine", module: sudoku },
-  { id: "clues", name: "Clues by Sam", icon: "detective", module: clues },
+  { id: "clues", name: "Clues by Sam", short: "Clues", icon: "detective", module: clues },
   { id: "wordle", name: "Wordle", icon: "text-aa", module: five },
-  { id: "pangram", name: "Pangram Hunt", icon: "circles-three-plus", module: seven },
+  { id: "pangram", name: "Pangram Hunt", short: "Pangram", icon: "circles-three-plus", module: seven },
   { id: "alphaguess", name: "Alphaguess", icon: "arrows-in-line-horizontal", module: alphabet },
 ];
 const main = document.getElementById("game"), tabs = document.getElementById("tabs");
-tabs.append(...GAMES.map((g) => h("a", { href: `#${g.id}`, "data-tab": g.id }, icon(g.icon), h("span", g.name))));
+tabs.append(...GAMES.map((g) => h("a", { href: `#${g.id}`, "data-tab": g.id }, icon(g.icon), h("span", g.short ?? g.name, g.short && h("span.wide-name", g.name.slice(g.short.length))))));
 
 let leave = null, shown = null;
 async function route() {
