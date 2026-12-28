@@ -9,7 +9,9 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="preload" href="assets/anybody.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="assets/instrument-sans.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="styles.css">
+<!-- Browsers keep files for 10 minutes, even on a refresh. Change v when styles.css or page.js changes, so a refresh gets both. -->
+<link rel="stylesheet" href="styles.css?v=1d9e573">
+<script type="importmap">{ "imports": { "./src/ui/page.js": "./src/ui/page.js?v=1d9e573" } }</script>
 <script type="module" src="src/ui/app.js"></script>
 </head>
 <body>
