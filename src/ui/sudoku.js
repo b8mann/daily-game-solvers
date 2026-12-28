@@ -61,7 +61,8 @@ export function mount(root) {
     const { steps } = walkthrough(puzzle);
     const boards = [puzzle];
     for (const s of steps) boards.push(boards.at(-1).with(s.cell, s.value));
-    running = player(ui.controls, { kinds: steps.map((s) => s.because), onTry: () => play(puzzle), show: (k) => {
+    running = player(ui.controls, { kinds: steps.map((s) => s.because), titles: steps.map((s) => `${s.value} at row ${Math.floor(s.cell / 9) + 1}, col ${(s.cell % 9) + 1}`),
+      reasons: steps.map((s) => (s.because === "only-option" ? "Only number that fits" : s.because === "only-place" ? `Only place in ${s.unit}` : "Settled by the full search")), onTry: () => play(puzzle), show: (k) => {
       if (!k) {
         ui.stage.replaceChildren(grid({ board: puzzle, given: puzzle }));
         say(ui.words, { title: daily ? "Today's sudoku" : "A sudoku to solve", body: [

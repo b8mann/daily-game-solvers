@@ -42,7 +42,7 @@ export async function mount(root) {
       letters: ["Use only these letters", "One letter from outside the wheel and the word is out. Repeats are fine.", eq`σ ( w ) ⊆ { ${[...letters.toUpperCase()].flatMap((l, i) => (i ? [",", `'${l}`] : [`'${l}`]))} }`],
     };
     const top = Math.log(w.start), rows = [["whole dictionary", w.start], ...w.steps.map((s) => [{ length: "long enough", center: `with ${center}`, letters: "only these letters" }[s.rule], s.count]), ["pangrams", w.pangrams.length]];
-    running = player(ui.controls, { kinds: ["clue", "clue", "clue", "found"], onTry: play, show: (k) => {
+    running = player(ui.controls, { kinds: ["clue", "clue", "clue", "found"], titles: ["Four letters or more", `Must have ${center}`, "Only these letters", "Pangrams"], reasons: [...w.steps.map((s) => `${plural(s.count, "word")} left`), `${plural(w.pangrams.length, "pangram")} in ${plural(w.words.length, "word")}`], onTry: play, show: (k) => {
       ui.stage.replaceChildren(wheel(), h("ol.funnel", rows.slice(0, k + 1).map(([label, n], i) =>
         h("li", { class: i === k ? "now" : "", style: `--wide:${n ? Math.max(.04, Math.log(n + 1) / top) : 0}` }, h("b", count(n)), h("span", label)))));
       if (!k) {

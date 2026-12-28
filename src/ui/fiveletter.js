@@ -61,9 +61,9 @@ export async function mount(root) {
       turns = lookAhead(answer, common, all.filter((w) => w.length === 5), opening);
       other = walkthrough(answer, common).length;
     }
-    running = player(ui.controls, { kinds: turns.map((t) => (t.guess === answer ? "found" : "guess")), show: (k) => {
+    running = player(ui.controls, { kinds: turns.map((t) => (t.guess === answer ? "found" : "guess")), titles: turns.map((t) => t.guess), reasons: turns.map((t) => (t.guess === answer ? "Found it" : `${plural(t.after, "word")} left`)), show: (k) => {
       const blanks = Math.max(0, TRIES - k);
-      ui.stage.replaceChildren(h("div.guesses", { class: turns.length > TRIES ? "long" : "" },
+      ui.stage.replaceChildren(h("div.guesses", { class: turns.length > TRIES ? "long" : "", style: `--rows:${turns.length}` },
         turns.slice(0, k).map((t, i) => tiles(t.guess, t.marks, i === k - 1 ? "now" : "")),
         Array.from({ length: blanks }, () => h("div.guess", { "aria-hidden": "true" }, Array.from({ length: 5 }, () => h("span.tile.blank"))))),
       h("ul.key", [RIGHT, ELSEWHERE, 0].map((m) => h("li", h("span.tile", { class: CLASS[m], "aria-hidden": "true" }), NAMES[m]))));

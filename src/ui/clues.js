@@ -2,7 +2,7 @@ import { Grid, SIZE } from "../engines/clues/grid.js";
 import { Parser } from "../engines/clues/parser.js";
 import { Solver } from "../engines/clues/solver.js";
 import { enterOwn } from "./clues-own.js";
-import { button, count, h, plural, today } from "./dom.js";
+import { button, count, h, list, plural, today } from "./dom.js";
 import { aiReadings, aiResults, clueBoards, clueRules } from "./data.js";
 import { suspects } from "./suspects.js";
 import { clueMath, proofMath } from "./clue-math.js";
@@ -73,7 +73,8 @@ export async function mount(root) {
     setup();
     const { steps } = walk;
     const clock = (ms) => h("p.clock", "Time to solve ", h("b", time(ms)), ms < walk.ms && ` of ${time(walk.ms)}`);
-    running = player(ui.controls, { kinds: steps.map((s) => s.label ?? "clue"), onTry: play, show: (k) => {
+    running = player(ui.controls, { kinds: steps.map((s) => s.label ?? "clue"), titles: steps.map((s) => (s.kind === "clue" ? `${name(s.person)}'s clue` : `${name(s.person)} is ${s.label}`)),
+      reasons: steps.map((s) => (s.kind === "clue" ? `Becomes ${plural(s.own.clauses, "clause")}` : `Proved by ${list(s.because.map((p) => `${name(p)}'s`))} ${s.because.length === 1 ? "clue" : "clues"}`)), onTry: play, show: (k) => {
       const known = new Map([[puzzle.start, puzzle.labels[puzzle.start]]]);
       for (const s of steps.slice(0, k)) if (s.kind === "proof") known.set(s.person, s.label);
       if (!k) {

@@ -13,7 +13,7 @@ export async function mount(root) {
   let running;
 
   const bounds = (low, guess, high, cls = "") => h("div.bounds", h("p", h("span", "after"), h("b", low ?? "the start")),
-    h("p.guessword", { class: cls }, guess ?? "?"), h("p", h("span", "before"), h("b", high ?? "the end")));
+    h("p.guessword", { class: cls, style: `--letters:${(guess ?? "?").length}` }, guess ?? "?"), h("p", h("span", "before"), h("b", high ?? "the end")));
   /** One bar per guess across A to Z: the part still possible, and where the guess landed. */
   const bars = (steps) => h("div.halving", { "aria-hidden": "true" }, h("div.scale", h("span", "A"), h("span", "Z")), steps.map((s, i) => {
     const wide = s.high - s.low;
@@ -28,7 +28,7 @@ export async function mount(root) {
       lows.push(s.result === "after" ? s.guess : lows.at(-1));
       highs.push(s.result === "before" ? s.guess : highs.at(-1));
     }
-    running = player(ui.controls, { kinds: steps.map((s) => ({ after: "innocent", before: "criminal", found: "found" })[s.result]), onTry: play, show: (k) => {
+    running = player(ui.controls, { kinds: steps.map((s) => ({ after: "innocent", before: "criminal", found: "found" })[s.result]), titles: steps.map((s) => s.guess), reasons: steps.map((s, i) => (s.result === "found" ? "Found it" : `${s.result === "after" ? "After" : "Before"} it, ${plural(steps[i + 1].before, "word")} left`)), onTry: play, show: (k) => {
       const s = steps[k - 1];
       ui.stage.replaceChildren(bounds(lows[Math.max(0, k - 1)], s?.guess, highs[Math.max(0, k - 1)], s?.result === "found" ? "found" : ""), bars(steps.slice(0, k)));
       if (!k) {
